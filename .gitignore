@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*.tmp
+.DS_Store
+Thumbs.db
+.env
+.env.*
+
+# Image generation logs include local paths and service details.
+/design/trueno-gpt-image-*.json

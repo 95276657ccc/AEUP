@@ -1,0 +1,13 @@
+mobile=b.new_page(viewport={'width':844,'height':390},is_mobile=True,has_touch=True)
+mobile.on("pageerror",lambda e: print(e))
+mobile.goto(Path('index.html').resolve().as_uri())
+mobile.wait_for_function('()=>ready')
+mobile.locator('#start').tap()
+mobile.wait_for_function("()=>mode==='drive'")
+mobile.screenshot(path='checks/mobile.png')
+m=mobile.locator('[data-k=ArrowUp]')
+assert m.is_visible()
+m.tap()
+mobile.wait_for_timeout(830)
+assert mobile.evaluate('key.size===0');mobile.locator('#pause').tap();assert mobile.evaluate('mode')=='pause';print('Mobile menu and controls OK')
+

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>AKINA 86 · 秋名山下山计时赛</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<main id="frame" data-mode="title">
+<canvas width="800" height="450" id="scene" aria-label="秋名山赛车游戏"></canvas>
+<div id="brand"><svg width="65" height="38" viewBox="0 0 65 38" fill="currentColor"><path d="M0 34 30 1 44 16 51 9 65 34H49L30 10 9 34ZM16 34 30 19 41 34Z"/></svg>峠 <span>/</span> AKINA PASS</div>
+<div id="tools">
+<button id="pause" aria-label="暂停" title="暂停 (Esc)"><svg><path d="M9 6v20M22 6v20" stroke-width="6"/></svg></button>
+<button id="sound" aria-label="声音" title="声音 (M)"><svg><path d="M3 12H9L16 6V26L9 20H3Z" fill="currentColor"/><path id="waves" d="M21 10Q27 16 21 22M25 6Q35 16 25 26"/><path id="mute" d="M21 12L30 21M30 12L21 21"/></svg></button>
+<button id="full" title="全屏 (F)" aria-label="全屏"><svg><path d="M4 12V4H12M20 4H28V12M28 20V28H20M12 28H4V20"/></svg></button>
+</div>
+<section id="home">
+<div id="heading">
+<div class="eyebrow"><i></i> 秋 名 山 <em></em> 下 山 计 时 赛</div>
+<svg id="logo" viewBox="-34 -5 610 132" role="img" aria-label="AKINA 86">
+<defs>
+<linearGradient id="chrome" x2="0" y2="1"><stop stop-color="#fffef4"/><stop offset=".55" stop-color="#fff7db"/><stop offset=".56" stop-color="#ffdfc6"/><stop offset="1" stop-color="#fff8e4"/></linearGradient>
+<linearGradient id="red" x2="0" y2="1"><stop stop-color="#ffbc47"/><stop offset=".45" stop-color="#ff6337"/><stop offset="1" stop-color="#ff244e"/></linearGradient>
+<path id="akina" fill-rule="evenodd" d="M0 107 30 0H98V107H66V86H41L35 107ZM47 63H66V20H59ZM105 0H136V40L164 0H201L160 53 186 107H150L136 70V107H105ZM205 0H236V107H205ZM243 0H276L295 51V0H324V107H293L272 54V107H243ZM330 107 360 0H428V107H396V86H371L365 107ZM377 63H396V20H389Z"/>
+<path id="eight" fill-rule="evenodd" d="M0 12 12 0H78L90 12V45L80 54 90 63V95L78 107H12L0 95V63L10 54 0 45ZM32 21V43H58V21ZM32 64V86H58V64ZM97 12 109 0H191L184 22H130V40H176L187 51V95L175 107H109L97 95ZM130 61V86H156V61Z"/>
+</defs>
+<g transform="translate(16 3) skewX(-16) scale(.84 1)">
+<g fill="#180f2b" stroke="#180f2b" stroke-width="10" transform="translate(0 7)"><use href="#akina"/><use href="#eight" x="439"/></g>
+<use href="#akina" fill="url(#chrome)"/><use href="#eight" x="439" fill="url(#red)"/>
+<path fill="#fff8e6" d="M-32 35H43L40 39ZM-46 54H41L38 61ZM-60 75H30V81Z"/>
+</g></svg>
+<div class="under"><b>DOWNHILL</b> TIME ATTACK <s></s></div>
+</div>
+<div id="menu">
+<button id="start" class="major"><span>开始比赛</span><small>ENTER</small><b>❯❯</b></button>
+<button id="showCar" class="minor"><svg viewBox="0 0 40 28" width="36" height="26"><path d="M3 18V12L7 10 11 3H29L33 10 37 12V23H32V20H8V23H3Z M7 10H33 M8 15H13M27 15H32" fill="none" stroke="currentColor" stroke-width="2.6"/></svg> 车辆鉴赏 <small>G</small></button>
+</div>
+<div id="caption"><i></i> SPRINTER TRUENO <strong>AE86</strong></div>
+<footer><div><kbd>W</kbd> 加速　<kbd>S</kbd> 刹车　<kbd>A</kbd><kbd>D</kbd> 转向　<kbd>空格</kbd> 漂移</div><div class="record">BEST　<span class="best">--:--.---</span></div></footer>
+</section>
+<section id="garage"><h1>SPRINTER TRUENO <b>AE86</b></h1>
+<p>4A-GE　 /　1.6 L　 /　自然吸气　 /　前置后驱</p>
+<footer><button class="back">‹　返回　 ESC</button><span>←　拖动或按左右键旋转　→</span><button class="launch">开始比赛　❯</button></footer></section>
+<section id="hud">
+<div id="raceTop"><div class="label">TIME ATTACK</div><div id="time">00:00.000</div><div class="record">BEST　<span class="best"></span></div></div>
+<div id="route"><div id="track"><div id="fill"></div></div><span id="distance"></span></div>
+<div id="dial"><span id="gear">1</span><span id="speed">0</span><small>KM/H</small><div id="rev"><div></div></div></div>
+<div id="direction"></div><div id="call"></div><div id="drift"></div>
+<div id="touch"><button data-k="ArrowLeft">◀</button><button data-k="ArrowRight">▶</button><button data-k="Space">漂移</button><button data-k="ArrowDown">刹车</button><button data-k="ArrowUp">油门</button></div>
+</section>
+<section id="overlay">
+<div><div class="label" id="overline"></div><h1 id="status"></h1><p id="stats"></p>
+<button class="major" id="resume"></button><button class="minor" id="restart">重新开始　 R</button>
+<button class="minor back">返回主菜单</button><button class="minor" id="music"></button><button class="minor" id="motion"></button></div></section>
+</main><script>/*JS*/</script></body></html>
