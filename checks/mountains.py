@@ -93,5 +93,38 @@ for i in (1,2):
         board.paste(im,(800*j,450*(i-1)))
         ev("setMode('drive')")
 board.save('checks/mountains.jpg',quality=93,subsampling=0)
+# Same camera on all three roads. Include close passes by a shop, a beacon and a pagoda.
+board=Image.new('RGB',(1600,1350))
+for i,spots in enumerate([(0,170),(0,510),(0,1070)]):
+    for j,d in enumerate(spots):
+        data=ev("""([i,d])=>{
+            profile.course=i;profile.ride=0;selectCourse(i);resetCar();setMode('count');
+            car.d=d;car.v=30;raceScene(0);return C.toDataURL()
+        }""",[i,d])
+        board.paste(Image.open(BytesIO(base64.b64decode(data.split(',')[1]))),(800*j,450*i))
+board.save('checks/locations.jpg',quality=94,subsampling=0)
+# On a switchback the near lane must occlude the bottom of a lower landmark.
+# Render each prop alone so guardrails and other scenery cannot hide a regression.
+for route, pos, landmark_m, side in [(1,480,624,-1),(2,9384,9488,1)]:
+    visible, covered=ev("""([route,pos,D,side])=>{
+        profile.course=route;selectCourse(route);resetCar();setMode('count');
+        Object.assign(car,{d:pos,x:-3.9,v:50});drawRoad();
+        const a=project(D);
+        g.clearRect(0,0,C.width,C.height);
+        scenery(D,a.x,a.y,a.u,side,false,bridge(D));
+        const rgba=g.getImageData(0,0,C.width,C.height).data;
+        let visible=0,covered=0;
+        for(let y=0;y<C.height;y++){
+            const p=y>a.y?project(eye+heightF/(y-horizon)):null;
+            for(let x=0;x<C.width;x++){
+                if(!rgba[4*(y*C.width+x)+1])continue;
+                if(y<a.y)visible++;
+                if(p&&abs(x+.5-p.x)<4.86*p.u)covered++
+            }
+        }
+        return [visible,covered]
+    }""",[route,pos,landmark_m,side])
+    print('landmark',landmark_m,'visible pixels, pixels on near lane',visible,covered)
+    assert visible>0 and covered==0, (route,pos,visible,covered)
 assert not errors, errors
 print('All three models and nine vehicle/course pairs OK')

@@ -87,15 +87,15 @@ function syncRecord(){
  best=r?.best||0;ghost=r?.ghost||[]
 }
 function unlocked(i){return !i||profile.runs>=i*2||profile.wins[i-1]}
-function gap(n){return n>profile.coins?'还差 '+(n-profile.coins)+' 山币':'可以入手'}
+function gap(n,wallet=profile.coins){return n>wallet?'还差 '+(n-wallet)+' 山币':'可以入手'}
 function remainingCost(){
  return fleet.reduce((n,v,i)=>n+(profile.owned[i]?0:v.price)+(profile.paints[i]?0:paintCost),0)
 }
-function goal(){
+function goal(wallet=profile.coins){
  const i=profile.owned.indexOf(false);
- if(i>=0)return fleet[i].name+' · '+gap(fleet[i].price);
+ if(i>=0)return fleet[i].name+' · '+gap(fleet[i].price,wallet);
  const j=profile.paints.indexOf(false);
- if(j>=0)return fleet[j].paint+' · '+gap(paintCost);
+ if(j>=0)return fleet[j].paint+' · '+gap(paintCost,wallet);
  return ''
 }
 function delta(n){return (n>0?'+':n<0?'−':'±')+abs(n).toFixed(3)+' s'}

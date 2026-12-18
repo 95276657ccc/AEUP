@@ -20,7 +20,10 @@ function update(dt){
  if(c.usedTurn!==turn)c.usedTurn=0;
  if(!c.usedTurn&&dir*turn>0&&abs(k)>.006){
    const j=bends.findIndex(([a,b])=>a<=c.d&&c.d<b);
-   if(j>c.lastTurn){c.turns++;c.lastTurn=j;c.usedTurn=turn}
+   if(j>c.lastTurn){
+     c.turns++;c.lastTurn=j;c.usedTurn=turn;
+     if(c.turns===5){notify('达标 · 冲线可领 120 山币',1.45);chime([72,76],.07)}
+   }
  }
  c.time+=dt;c.brake=stop;
  // Ease small corrections at speed, but react promptly to a deliberate reversal.
@@ -139,13 +142,12 @@ function effects(dt){
  }
  smoke=smoke.filter(p=>p.age<p.t)
 }
-function raceScene(dt){
- const c=car;
+function raceScene(dt,c=car,closeup=0){
  g.save();
  if(c.shake&&!reduced)g.translate(round(c.shake**2*sin(clock*102)*5),round(c.shake**2*cos(clock*146)*4));
- drawRoad();
- const a=project(c.d),x=a.x+c.x*a.u,y=a.y;
- if(!profile.course&&!tunnel(c.d))petals(true,c.v);
+ drawRoad(c);
+ const a=project(c.d),x=a.x+c.x*a.u,y=a.y-65*closeup;
+ if(!profile.course&&!tunnel(c.d))petals(true,c.v,c.d);
  if(ghost.length&&mode==='drive'){
     const t=c.time*10,j=floor(t),m=ghost[j],n=ghost[j+1];
     if(m&&n){
@@ -167,7 +169,7 @@ function raceScene(dt){
     }
  }
  effects(dt);
- vehicle(x,y,a.u/43,PI+c.yaw,chaseTilt,{brake:c.brake||c.slip>.37,boost:c.boost>0,steer:c.steer*.26,spin:c.spin,roll:c.steer*.026,pitch:c.v>2?(c.brake?-.022:.009):0});
+ vehicle(x,y,mix(a.u/43,1.48,closeup),PI+c.yaw,chaseTilt+.07*closeup,{brake:c.brake||c.slip>.37,boost:c.boost>0,steer:c.steer*.26,spin:c.spin,roll:c.steer*.026,pitch:c.v>2?(c.brake?-.022:.009):0});
  if(profile.course===2&&!tunnel(c.d)){
    for(let i=0;i<148;i++){
     const x=(i*137+clock*82)%832-16,y=(i*i*17+clock*495+c.d*3)%468-12;
@@ -175,7 +177,7 @@ function raceScene(dt){
    }
  }
  g.restore();
- hud()
+ if(mode!=='finish')hud()
 }
 function hud(){
  const c=car;

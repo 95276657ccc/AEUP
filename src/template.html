@@ -10,6 +10,7 @@
 <canvas width="800" height="450" id="scene" aria-label="秋名山赛车游戏"></canvas>
 <div id="brand"><svg width="65" height="38" viewBox="0 0 65 38" fill="currentColor"><path d="M0 34 30 1 44 16 51 9 65 34H49L30 10 9 34ZM16 34 30 19 41 34Z"/></svg>峠 <span>/</span> AKINA PASS</div>
 <div id="tools">
+<button id="radio" title="背景配乐 (B)"><svg viewBox="0 0 32 32"><path d="M12 23V8L27 5V20M12 13L27 10"/><g fill="currentColor"><ellipse cx="8" cy="24" rx="4" ry="3"/><ellipse cx="23" cy="21" rx="4" ry="3"/></g></svg><span></span></button>
 <button id="pause" aria-label="暂停" title="暂停 (Esc)"><svg><path d="M9 6v20M22 6v20" stroke-width="6"/></svg></button>
 <button id="sound" aria-label="声音" title="声音 (M)"><svg><path d="M3 12H9L16 6V26L9 20H3Z" fill="currentColor"/><path id="waves" d="M21 10Q27 16 21 22M25 6Q35 16 25 26"/><path id="mute" d="M21 12L30 21M30 12L21 21"/></svg></button>
 <button id="full" title="全屏 (F)" aria-label="全屏"><svg><path d="M4 12V4H12M20 4H28V12M28 20V28H20M12 28H4V20"/></svg></button>
@@ -39,6 +40,7 @@
 <footer><div><kbd>W</kbd> 加速　<kbd>S</kbd> 刹车　<kbd>A</kbd><kbd>D</kbd> 转向　<kbd>空格</kbd> 漂移</div><div class="record">BEST　<span class="best">--:--.---</span></div></footer>
 </section>
 <section id="garage">
+ <div id="delivery" role="status"><strong></strong><span></span></div>
  <div id="fleet"></div>
  <div id="specs">
   <div class="label">GARAGE　/　<span class="wallet"></span></div>
@@ -64,11 +66,34 @@
 <div id="pace"></div><div id="lesson"></div><div id="hint"></div><div id="direction"></div><div id="call"></div><div id="drift"></div>
 <div id="touch"><button data-k="ArrowLeft">◀</button><button data-k="ArrowRight">▶</button><button data-k="Space">漂移</button><button data-k="ArrowDown">刹车</button><button data-k="ArrowUp">油门</button></div>
 </section>
+<section id="runout">
+ <div id="flag"><strong>FINISH</strong><div id="lineTime"></div></div>
+ <button id="skip">查看成绩　❯</button>
+</section>
 <section id="overlay">
-<div><div class="label" id="overline"></div><h1 id="status"></h1><p id="stats"></p>
+<div><div class="label" id="overline"></div>
+<div id="score">
+ <div id="medal">
+  <svg viewBox="0 0 140 140" aria-hidden="true">
+   <path d="M32 60 12 128 41 114 54 139 77 72 90 139 103 114 132 128 110 60Z" fill="#e64b3b"/>
+   <path d="M70 2 99 10 121 31 129 60 121 89 99 110 70 118 41 110 19 89 11 60 19 31 41 10Z" fill="currentColor" stroke="#fff3c6" stroke-width="3"/>
+   <circle cx="70" cy="60" r="47" fill="#27172f" stroke="#46273c" stroke-width="3"/>
+   <path d="m36 64 34-41 17 21 6-7 14 27H94L70 37 48 64Zm21 0 13-17 14 17Z" fill="currentColor"/>
+  </svg>
+  <strong></strong>
+ </div>
+ <div><h1 id="status"></h1><div id="recordGap"><strong id="compared"></strong><span id="rival"></span></div></div>
+</div>
+<p id="stats"></p>
 <div id="receipt">
  <div id="segments"></div>
- <div id="earnings"></div><div id="balance"></div>
+ <div id="payout">
+  <div id="coins"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#cc6026" stroke="#ffe8a4" stroke-width="3"/><circle cx="32" cy="32" r="24" fill="#ffce42"/><path d="M12 43 31 19 42 31 46 27 55 43H46L31 27 20 43ZM25 43 31 34 39 43Z" fill="#9f4727"/></svg><strong id="gain"></strong> 山币</div>
+  <div id="practice">顺弯转向 <strong id="turnCount"></strong> / 5</div>
+  <span id="balance"></span>
+ </div>
+ <div id="earnings"></div>
+ <div id="toward"><div id="collection"></div><div id="meter"><div></div></div></div>
  <div id="progress"></div><div id="perk"></div>
 </div>
 <div id="nextActions"><button class="major" id="resume"></button><button id="nextTrack">选山路</button><button id="nextGarage">去车库</button></div>

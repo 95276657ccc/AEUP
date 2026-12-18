@@ -19,9 +19,9 @@ button:disabled{cursor:default;filter:saturate(.48);transform:none}
 #tour h1{font-size:72px;font-weight:bold;font-style:italic}
 #tour .wallet{position:absolute;top:139px;right:96px;color:#ffcf57;font-size:30px}
 #routes{display:flex;gap:21px;margin-top:46px}
-.routeCard{flex:1;display:flex;flex-direction:column;align-items:flex-start;border-top:7px solid #ffaf4e;height:385px;padding:32px 29px 25px;gap:18px;background:linear-gradient(120deg,#451a32fa,#451a3299),var(--valley) 55% 40%/cover;text-shadow:1px 2px 4px #180a25}
-.route1{border-color:#c797ff;background:linear-gradient(115deg,#181446fc,#2e1666bb),var(--valley) center/cover}
-.route2{border-color:#80dee8;background:linear-gradient(115deg,#112847fc,#19506ab3),var(--valley) 95% center/cover}
+.routeCard{--scene:var(--valley);--pos:50%;flex:1;display:flex;flex-direction:column;align-items:flex-start;border-top:7px solid #ffaf4e;height:385px;padding:27px 29px 25px;gap:14px;background:linear-gradient(#110d29aa,transparent 29%,#0d0c2394 42%,#100c23fa 79%),var(--scene) var(--pos) top/auto 68% no-repeat,#100c23;text-shadow:1px 2px 4px #110b27,0 1px 12px #110b27}
+.route1{border-color:#c797ff;--scene:var(--harbor);--pos:20%}
+.route2{border-color:#80dee8;--scene:var(--gorge);--pos:85%}
 .routeCard:disabled{opacity:.78}
 .routeCard small{font:700 23px 'Microsoft YaHei';border:0;color:#ffe1a4;padding:0}
 .routeCard strong{font:italic 700 58px 'Microsoft YaHei'}
@@ -48,20 +48,6 @@ footer button{font-size:26px;min-height:76px}
 #garage button:disabled{color:#c2b6c1;background:#281e35f2}
 #nextActions{display:flex;justify-content:center;align-items:center;gap:24px}
 #receipt,#nextTrack,#nextGarage{display:none}
-[data-mode=finish] #receipt,[data-mode=finish] #nextTrack,[data-mode=finish] #nextGarage{display:block}
-[data-mode=finish] #overlay{background:linear-gradient(115deg,#0e0a20ed,#1c1029da)}
-[data-mode=finish] #overlay>div{width:1080px}
-[data-mode=finish] #overlay #music,[data-mode=finish] #overlay #motion{display:none}
-[data-mode=finish] #status{font:italic 104px/1.1 Impact,Arial}
-[data-mode=finish] #overline{font-size:29px}
-[data-mode=finish] #stats{letter-spacing:1px;margin:15px 0 27px}
-#segments{display:grid;grid-template-columns:repeat(3,1fr);font:bold 24px Consolas,monospace;padding:21px 0;border-block:2px solid #fbad8f66;background:#100b2588}
-.ahead{color:#78ebdf}.behind{color:#ff967e}
-#earnings{margin:23px auto 10px;font-size:24px;color:#eedbdb}
-#balance{color:#ffcf58;font-size:32px}
-#progress{margin:14px auto 0;font-size:25px}
-#perk{display:flex;align-items:center;justify-content:center;height:116px;color:#8be3da}
-#sponsor{border:2px solid #79d8d6;background:#102738;padding:17px 34px;font-size:25px;color:#acf6f0}
 #overlay #nextActions button{margin:0;height:86px}
 #nextTrack,#nextGarage{background:#392444;width:250px;border-bottom:4px solid #a575a6;font-size:28px}
 #overlay .back{margin-top:14px;height:69px;font-size:25px}

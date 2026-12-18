@@ -50,7 +50,8 @@ async function setup(){
   if(abs(x[n]-75)>57&&y[n]>=118&&y[n]<=210&&z[n]>=39&&z[n]<=50)
    body.rgb.set([214,209,221],vi[n]*3)
  }
- $('tour').style.setProperty('--valley','url('+maps.valley+')');
+ for(const key of ['valley','harbor','gorge'])$('tour').style.setProperty('--'+key,'url('+maps[key]+')');
+ prepareAsphalt();
  g.imageSmoothingEnabled=false; drawTitleBase()
 }
 function pigment(r,g,b){return (0xff000000|b<<16|g<<8|r)>>>0}
@@ -227,14 +228,14 @@ function drawTitleBase(){
  rect(0,0,800,450,gradient(0,0,0,450,'#110b292e','#110b2900','#110b2900','#0a081b99'));
  base.getContext('2d').drawImage(C,0,0)
 }
-function petals(racing=false,speed=0){
+function petals(racing=false,speed=0,distance=travel){
  seed=986;
  for(let i=0;i<(racing?56:68);i++){
    let t=reduced?0:clock, k=rand(),f=1+3*k, a=rand()*9+t*3;
    let x=(rand()*1200+t*11*f+sin(a*.6)*7)%1200-240;
    let y=(rand()*560+t*9*f+sin(a)*4)%560-90;
    if(racing){
-     let p=((travel*.009+rand())%1)**2;
+     let p=((distance*.009+rand())%1)**2;
      x=400+(x-400)*p*2.1;y=198+(y-198)*p*1.85;f*=p;
      if(p<.1)continue
    }
@@ -246,6 +247,7 @@ let turnAngle=2.29;
 function title(){
  g.drawImage(base,0,0);
  const garage=mode==='garage';
+ if(garage&&delivery)spotlight();
  vehicle(garage?475:532,garage?286:329,garage?1.87:1.94,garage?turnAngle:2.29,garage?.29:.225,{display:true});
  petals()
 }

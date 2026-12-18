@@ -14,6 +14,11 @@ button:hover,button:focus-visible{color:#ffdf68;transform:translateY(-3px);filte
 button:active{transform:translateY(2px)}
 #tools button{width:56px;height:56px;background:#160f2a99;border:2px solid #fff2d875;border-radius:50%}
 #tools svg{vertical-align:middle;width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2.7}
+#tools #radio{display:flex;align-items:center;justify-content:center;gap:10px;width:auto;border-radius:45px;padding:0 21px;font-size:22px;background:#140d27c2}
+#tools #radio[data-waiting=true]{color:#ffdc80;border-color:#ffca5d}
+#tools #radio[aria-pressed=false]{color:#cebcc5}
+[data-mode=drive] #tools #radio,[data-mode=count] #tools #radio,[data-mode=pause] #tools #radio{display:none}
+button:focus-visible{outline:4px solid #fff4a6;outline-offset:4px}
 #heading{position:absolute;left:100px;top:221px;filter:drop-shadow(0 5px 8px #10082573)}
 #logo{width:795px;display:block;margin:8px 0 0 -41px;overflow:visible}
 .eyebrow,.under,#caption{display:flex;align-items:center}
@@ -41,7 +46,7 @@ kbd{display:inline-block;padding:3px 9px;min-width:36px;text-align:center;margin
 h1{font:italic 88px Impact,'Microsoft YaHei';font-weight:normal;margin:0;letter-spacing:1px}
 #garage h1{margin-top:136px;font-size:75px;text-shadow:4px 6px 0 #211331}h1 b,.launch{color:#ffcc4e}
 p{letter-spacing:3px;margin:15px 0 38px;text-shadow:1px 2px 5px #130929}
-[data-mode=pause] #overlay,[data-mode=finish] #overlay{display:grid;place-items:center;background:#0f0b22be;text-align:center}
+[data-mode=pause] #overlay{display:grid;place-items:center;background:#0f0b22be;text-align:center}
 #overlay button{margin:0 auto}
 #overlay .minor{font-size:22px}
 #overlay .major{margin-bottom:12px}

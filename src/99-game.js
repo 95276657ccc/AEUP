@@ -14,19 +14,42 @@ function readData(){
  }catch{}
 }
 function save(k,v){try{localStorage.setItem(k,v)}catch{}}
+function waitingForMusic(){
+ return musicOn&&!muted&&!!window.AudioContext&&ac?.state!=='running'
+}
 function music(){
- musicOn=!musicOn;save('akina-bgm',musicOn?'yes':'no');labels();
+ // The first press of B has the same effect as the "播放配乐" button.
+ if(waitingForMusic()){audio();return}
+ musicOn=!musicOn;save('akina-bgm',musicOn?'yes':'no');
+ if(musicOn)audio();
+ labels();mixSound();
  if(mode==='drive')notify('配乐 '+(musicOn?'开启':'关闭'))
 }
-$('music').onclick=music;
+$('music').onclick=$('radio').onclick=music;
+function radioLabel(){
+ const btn=$('radio'),waiting=waitingForMusic();
+ btn.dataset.waiting=waiting;
+ btn.setAttribute('aria-pressed',String(musicOn));
+ btn.querySelector('span').textContent=waiting?'播放配乐':'配乐 '+(musicOn?'开':'关')
+}
+// A local file can autoplay on permissive browsers. Otherwise unlock on the first gesture,
+// even with the score disabled so garage sound effects still work.
+function wakeAudio(e){
+ if(e.code==='KeyB'||e.code==='KeyM'||e.target.closest?.('#radio,#music,#sound'))return;
+ if(!muted&&ac?.state!=='running')audio()
+}
+for(const event of ['keydown','pointerdown','touchend','click'])document.addEventListener(event,wakeAudio,true);
 function labels(){
- clubLabels();
- $('music').textContent='比赛配乐　'+(musicOn?'开':'关')+'　 B';
+ clubLabels();radioLabel();
+ $('music').textContent='背景配乐　'+(musicOn?'开':'关')+'　 B';
  document.querySelectorAll('.best').forEach(el=>el.textContent=best?format(best):'--:--.---');
  $('waves').style.display=muted?'none':'inline';$('mute').style.display=muted?'inline':'none';
- $('motion').textContent='减少镜头晃动　'+(reduced?'开':'关')
+ $('frame').classList.toggle('reduced',reduced);
+ $('motion').textContent='减少动态效果　'+(reduced?'开':'关')
 }
 function setMode(m){
+ if(m!=='finish'){finale=tally=null;$('frame').classList.remove('coasting')}
+ if(m!=='garage')endDelivery();
  key.clear();document.querySelectorAll('#touch button').forEach(b=>b.classList.remove('active'));mode=m;$('frame').dataset.mode=m;
  document.activeElement?.blur();labels();mixSound()
 }
@@ -37,7 +60,7 @@ function launch(){
  profile.stats.starts++;
  if(profile.awaitStart){profile.awaitStart=false;profile.stats.after++}
  checkDay();persist();bill=null;
- audio();resetCar();accum=0;count=3;setMode('count');tone(440,.19)
+ audio();resetCar();accum=0;count=3;setMode('count');driveStep=0;tone(440,.19)
 }
 function pause(){
  if(!['drive','count'].includes(mode))return;
@@ -47,12 +70,12 @@ function pause(){
 }
 function finish(){
  if(car.settled)return;
- settle(car);setMode('finish');tone(659,.41,988);drawReceipt();
- $('resume').textContent='再跑一次';$('restart').style.display='none'
+ settle(car);beginFinale()
 }
 function resume(){
  audio();
  if(mode==='pause')setMode(previous);
+ else if(mode==='finish'&&!finale.shown)revealResult();
  else if(mode==='finish'||mode==='title'||mode==='garage')launch()
 }
 function home(){setMode('title')}
@@ -68,6 +91,7 @@ let drag=null,hold=0;
 const axis=e=>innerWidth<innerHeight?e.clientY:e.clientX;
 $('garage').onpointerdown=e=>{
  if(e.target.closest('button'))return;
+ endDelivery();
  drag=axis(e);$('garage').setPointerCapture(e.pointerId)
 };
 $('garage').onpointermove=e=>{if(drag!==null){turnAngle+=(axis(e)-drag)*.01;drag=axis(e);hold=4}};
@@ -96,16 +120,18 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('keyup',e=>key.delete(e.code));
 window.addEventListener('blur',()=>{key.clear();pause()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();mixSound()});
 document.addEventListener('pointerup',e=>{if(e.target.closest('button'))e.target.closest('button').blur()});
 let last=0,accum=0;
 function loop(now){
  let dt=min(.1,(now-last)/1000);last=now;clock+=dt;
  if(mode==='garage'||mode==='title'){
    let dir=+held('ArrowRight','KeyD')-held('ArrowLeft','KeyA');
-   if(dir){turnAngle+=dir*dt*1.85;hold=4}
-   hold=max(0,hold-dt);if(mode==="garage"&&!hold&&drag===null&&!reduced)turnAngle+=dt*.31;
+   if(dir){endDelivery();turnAngle+=dir*dt*1.85;hold=4}
+   hold=max(0,hold-dt);if(mode==="garage"&&!hold&&drag===null&&!reduced&&!delivery)turnAngle+=dt*.31;
    title()
+ }else if(mode==='finish'){
+   runout(dt)
  }else if(mode==='drive'||mode==='count'){
    flash=max(0,flash-dt);
    if(mode==='count'){
@@ -121,4 +147,8 @@ function loop(now){
  mixSound();requestAnimationFrame(loop)
 }
 readData();resetCar();labels();
-setup().then(()=>{ready=true;last=performance.now();requestAnimationFrame(loop)})
+setup().then(()=>{
+ ready=true;last=performance.now();requestAnimationFrame(loop);
+ if(musicOn&&window.AudioContext)audio();
+ radioLabel()
+})
