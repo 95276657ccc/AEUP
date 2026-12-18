@@ -25,22 +25,43 @@ function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/429496
 const frameW=400, frameH=264, ax=200, ay=174, density=1.5;
 const chaseTilt=.175, unitsPerMetre=43*density;
 const carCanvas=canvas(frameW,frameH), carG=carCanvas.getContext('2d'), stage=SS.createStage(frameW,frameH),
- pix=new ImageData(new Uint8ClampedArray(stage.buf32.buffer),frameW,frameH), volumes={};
+ pix=new ImageData(new Uint8ClampedArray(stage.buf32.buffer),frameW,frameH), meshes=[];
 async function setup(){
  await Promise.all(Object.entries(maps).map(async ([k,v])=>{const im=new Image;im.src=v;await im.decode();art[k]=im}));
- for(const part of rig.parts){
-    const im=art[part.slices.split('.')[0]],c=canvas(im.width,im.height).getContext('2d');
-    c.drawImage(im,0,0);volumes[part.name]=SS.decodeStripVolume(c.getImageData(0,0,im.width,im.height),part)
+ // Retain only visible voxels. Reuse one staging canvas for all 15 parts.
+ const sheet=canvas(1,1);
+ for(const model of rigs){
+   const parts={};
+   for(const part of model.parts){
+     const im=art[part.image];
+     sheet.width=im.width;sheet.height=im.height;
+     const ctx=sheet.getContext('2d',{willReadFrequently:true});
+     ctx.drawImage(im,0,0);
+     parts[part.name]=surfaceStrip(ctx.getImageData(0,0,im.width,im.height),part);
+     delete art[part.image]
+   }
+   meshes.push(parts)
  }
+ sheet.width=sheet.height=1;
+ // Cover the baked lettering under the club decal, including oblique views.
+ const body=meshes[0].body,surface=body.surf;
+ for(let n=0;n<surface.count;n++){
+  const {x,y,z,vi}=surface;
+  if(abs(x[n]-75)>57&&y[n]>=118&&y[n]<=210&&z[n]>=39&&z[n]<=50)
+   body.rgb.set([214,209,221],vi[n]*3)
+ }
+ $('tour').style.setProperty('--valley','url('+maps.valley+')');
  g.imageSmoothingEnabled=false; drawTitleBase()
 }
 function pigment(r,g,b){return (0xff000000|b<<16|g<<8|r)>>>0}
 let lastRender='',bodyPose;
 function renderCar(yaw,q,steer,spin,roll,pitch){
- const shade=mode==='drive'?sat(min(car.d-1438,1802-car.d)/8):0;
- const key=[mode,yaw,q,steer,spin,roll,pitch,shade].join('/');
+ const bore=mode==='drive'&&tunnel(car.d);
+ const shade=bore?sat(min(car.d-bore[0]+2,bore[1]+2-car.d)/8):0;
+ const key=[mode,profile.ride,profile.wearing[profile.ride],preview,previewPaint,yaw,q,steer,spin,roll,pitch,shade].join('/');
  if(lastRender===key)return;
  lastRender=key;
+ const index=displayRide(),rig=rigs[index],volumes=meshes[index];
  const states={body:{ry:roll,rx:pitch}};
  for(const p of rig.parts.slice(1))states[p.name]={rx:spin,rz:p.pivot[1]>160?steer:0}
  const parts=SS.composeHierarchy(rig.parts,states,rig.center), turn=SS.rotAxis('z',yaw);
@@ -51,7 +72,7 @@ function renderCar(yaw,q,steer,spin,roll,pitch){
    const node=parts.get(p.name),[bx,by,bz]=SS.mulVec3(turn,...node.base);
    const pose={M:SS.mul3(turn,node.R),bx,by,bz,partId:++id};
    if(p.name==='body')bodyPose=pose;
-   stampSurface(stage,volumes[p.name],pose,params)
+   stampSurface(stage,p.name==='body'?bodyMesh():volumes[p.name],pose,params)
  }
  SS.applyOutlines(stage,{outlineCol:0xff190e10});
  carG.putImageData(pix,0,0);
@@ -70,7 +91,7 @@ function blitCar(x,y,s){
 }
 function vehicle(x,y,s,yaw,q,{brake=false,steer=0,spin=0,roll=0,pitch=0,display=false,boost=false}={}){
  renderCar(yaw,q,steer,spin,roll,pitch);
- const ca=cos(yaw),sa=sin(yaw),k=s/density;
+ const ca=cos(yaw),sa=sin(yaw),k=s/density,index=displayRide(),rig=rigs[index];
  function pt(u,v,z=0){
    const [U,V]=projectLocal(u*ca-v*sa,u*sa+v*ca,z,q);
    return [x+k*U,y+k*V]
@@ -101,7 +122,7 @@ function vehicle(x,y,s,yaw,q,{brake=false,steer=0,spin=0,roll=0,pitch=0,display=
     if(display)bloom(hx,hy,78*k,13*k,'#ff9d46',.54)
  }
  blitCar(x,y,s);
- lettering(body,sa,ca,display);
+ if(index===0)lettering(body,sa,ca,display);
  if(boost){
    const [ex,ey]=body(39,-161,13);
    const [fx,fy]=body(39,-187-9*sin(clock*67),12);
@@ -111,9 +132,14 @@ function vehicle(x,y,s,yaw,q,{brake=false,steer=0,spin=0,roll=0,pitch=0,display=
  }
  for(const u of [-41,41]){
    if(ca<-.11){
-      const [tx,ty]=body(u,-158,46);
+      const [tx,ty]=body(u,-158,index===1?40:46);
       const f=sat((-ca-.11)*1.85);
-      if(brake){
+      if(brake&&index===1){
+        for(const offset of [31,48]){
+          const [a,b]=body(Math.sign(u)*offset,-160,40);
+          bloom(a,b,k*10,k*10,'#ff693f',f)
+        }
+      }else if(brake){
         for(const [l,r] of [[26,43],[46,60]]){
           const a=Math.sign(u)*l,b=Math.sign(u)*r;
           poly('#ffab78',...body(a,-158,45),...body(b,-158,45),...body(b,-158,48),...body(a,-158,48))
@@ -122,7 +148,7 @@ function vehicle(x,y,s,yaw,q,{brake=false,steer=0,spin=0,roll=0,pitch=0,display=
       bloom(tx,ty,k*40,k*16,'#ff0921',f*(brake?1:.38));
       bloom(tx,ty,k*62,1.9*k,'#ff3021',f*(brake?.89:.25))
    }else if(ca>.12){
-      const [hx,hy]=body(u,158,24);
+      const [hx,hy]=index===1?body(u,133,48):body(u,158,index===2?43:24);
       bloom(hx,hy,26*k,14*k,'#ffaf4c',.78);bloom(hx,hy,47*k,1.4*k,'#ffb23f',.65)
    }
  }
@@ -220,7 +246,7 @@ let turnAngle=2.29;
 function title(){
  g.drawImage(base,0,0);
  const garage=mode==='garage';
- vehicle(garage?400:532,garage?339:329,garage?2.23:1.94,garage?turnAngle:2.29,garage?.29:.225,{display:true});
+ vehicle(garage?475:532,garage?286:329,garage?1.87:1.94,garage?turnAngle:2.29,garage?.29:.225,{display:true});
  petals()
 }
 

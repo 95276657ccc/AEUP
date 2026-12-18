@@ -1,0 +1,28 @@
+{
+  "models": [
+    {
+      "name": "白隼 86",
+      "rig": "rig.json",
+      "source": "tools/car.py + design/trueno-gpt-image-2.6-flare-20261217T082744Z-92191edb-1.png",
+      "terms": "Existing project asset. Review vehicle and brand rights before commercial release.",
+      "technical_checks_passed": true
+    },
+    {
+      "name": "赤焰 RS",
+      "rig": "rs/rig.json",
+      "source": "tools/club_cars.py make(False)",
+      "terms": "Generated for this project from procedural geometry, no external textures.",
+      "technical_checks_passed": true
+    },
+    {
+      "name": "蓝潮 GT",
+      "rig": "gt/rig.json",
+      "source": "tools/club_cars.py make(True)",
+      "terms": "Generated for this project from procedural geometry, no external textures.",
+      "technical_checks_passed": true
+    }
+  ],
+  "tool_license": "vendor/sprite-stacking/LICENSE (MIT)",
+  "checks": "Cutout alpha and dimensions checked for 15 parts. Chrome garage sweep and driving checks in checks/mountains.py.",
+  "usage": "Body and four wheels. In-game collision uses the common arcade corridor. Native scene 800 x 450."
+}

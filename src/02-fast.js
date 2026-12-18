@@ -45,7 +45,9 @@ function lettering(pt,sa,ca,display){
  const [x,y]=pt(side*63,5,49.5),[X,Y]=pt(side*63,5-side*45,49.5),[x2,y2]=pt(side*63,5,43);
  g.save();
  g.transform((X-x)/90,(Y-y)/90,(x2-x)/13,(y2-y)/13,x,y);
- g.fillStyle='#d5d1dd';g.fillRect(-91,-14,182,28);
+ const painted=mode==='garage'?previewPaint:profile.wearing[0];
+ g.fillStyle=painted?'#ffd64d':'#d5d1dd';
+ g.fillRect(-91,-14,182,28);
  g.font='bold 22px "Yu Gothic","Microsoft YaHei",sans-serif';g.textAlign='center';g.textBaseline='middle';
- g.fillStyle='#141324';g.fillText('藤原とうふ店 (自家用)',0,2,168);g.restore()
+ g.fillStyle='#141324';g.fillText('峠   /   PASS CLUB',0,2,168);g.restore()
 }

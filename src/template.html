@@ -31,25 +31,62 @@
 </g></svg>
 <div class="under"><b>DOWNHILL</b> TIME ATTACK <s></s></div>
 </div>
-<div id="menu">
+<div id="homeGoal"></div><div id="menu">
 <button id="start" class="major"><span>开始比赛</span><small>ENTER</small><b>❯❯</b></button>
-<button id="showCar" class="minor"><svg viewBox="0 0 40 28" width="36" height="26"><path d="M3 18V12L7 10 11 3H29L33 10 37 12V23H32V20H8V23H3Z M7 10H33 M8 15H13M27 15H32" fill="none" stroke="currentColor" stroke-width="2.6"/></svg> 车辆鉴赏 <small>G</small></button>
-</div>
-<div id="caption"><i></i> SPRINTER TRUENO <strong>AE86</strong></div>
+<button id="showCar" class="minor"><svg viewBox="0 0 40 28" width="36" height="26"><path d="M3 18V12L7 10 11 3H29L33 10 37 12V23H32V20H8V23H3Z M7 10H33 M8 15H13M27 15H32" fill="none" stroke="currentColor" stroke-width="2.6"/></svg> 巡回车库 <small>G</small></button>
+<button id="choose" class="minor">山路巡回赛 <small>T</small></button></div>
+<div id="caption"><i></i><span id="rideName"></span></div>
 <footer><div><kbd>W</kbd> 加速　<kbd>S</kbd> 刹车　<kbd>A</kbd><kbd>D</kbd> 转向　<kbd>空格</kbd> 漂移</div><div class="record">BEST　<span class="best">--:--.---</span></div></footer>
 </section>
-<section id="garage"><h1>SPRINTER TRUENO <b>AE86</b></h1>
-<p>4A-GE　 /　1.6 L　 /　自然吸气　 /　前置后驱</p>
-<footer><button class="back">‹　返回　 ESC</button><span>←　拖动或按左右键旋转　→</span><button class="launch">开始比赛　❯</button></footer></section>
+<section id="garage">
+ <div id="fleet"></div>
+ <div id="specs">
+  <div class="label">GARAGE　/　<span class="wallet"></span></div>
+  <h1 id="carName"></h1><p id="handling"></p>
+  <button id="equip" class="major"></button>
+  <button id="previewPaint" class="minor"></button><button id="paint" class="minor"></button>
+  <div id="garageHelp"></div>
+ </div>
+ <footer><button class="back">‹　主菜单</button><span>拖动旋转　/　选择车型查看</span><button class="launch">驾驶当前车辆　❯</button></footer>
+</section>
+<section id="tour">
+ <div class="label">PASS CLUB　 /　 03 ROUTES　</div>
+ <div class="wallet"></div>
+ <h1>山路巡回赛</h1><button hidden id="review">试玩统计　›</button>
+ <div id="routes"></div>
+ <div id="mission"></div>
+ <footer><button class="back">‹　主菜单</button><span>有效完赛需在至少 5 个弯内顺向转弯</span><button id="toGarage">巡回车库　❯</button></footer>
+</section>
 <section id="hud">
 <div id="raceTop"><div class="label">TIME ATTACK</div><div id="time">00:00.000</div><div class="record">BEST　<span class="best"></span></div></div>
 <div id="route"><div id="track"><div id="fill"></div></div><span id="distance"></span></div>
 <div id="dial"><span id="gear">1</span><span id="speed">0</span><small>KM/H</small><div id="rev"><div></div></div></div>
-<div id="direction"></div><div id="call"></div><div id="drift"></div>
+<div id="pace"></div><div id="lesson"></div><div id="hint"></div><div id="direction"></div><div id="call"></div><div id="drift"></div>
 <div id="touch"><button data-k="ArrowLeft">◀</button><button data-k="ArrowRight">▶</button><button data-k="Space">漂移</button><button data-k="ArrowDown">刹车</button><button data-k="ArrowUp">油门</button></div>
 </section>
 <section id="overlay">
 <div><div class="label" id="overline"></div><h1 id="status"></h1><p id="stats"></p>
-<button class="major" id="resume"></button><button class="minor" id="restart">重新开始　 R</button>
+<div id="receipt">
+ <div id="segments"></div>
+ <div id="earnings"></div><div id="balance"></div>
+ <div id="progress"></div><div id="perk"></div>
+</div>
+<div id="nextActions"><button class="major" id="resume"></button><button id="nextTrack">选山路</button><button id="nextGarage">去车库</button></div>
+<button class="minor" id="restart">重新开始　 R</button>
 <button class="minor back">返回主菜单</button><button class="minor" id="music"></button><button class="minor" id="motion"></button></div></section>
+<div id="saveNote" role="status"></div>
+<dialog id="summary">
+ <div class="label" id="sample"></div><div id="reviewRows"></div>
+ <button class="major" id="closeReview">返回巡回赛</button>
+ <small>本机累计 · 无数据上传 · 模拟次数不代表收益</small>
+</dialog>
+<dialog id="trial">
+ <div class="label">LOCAL TEST　 /　 仅本地模拟</div>
+ <h1>赛后赞助</h1>
+ <p>模拟完整观看可多得 120 山币。<br>跳过也保留本局全部奖金。</p>
+ <button class="major" id="complete">模拟完成　+120</button>
+ <button class="minor" id="cancel">跳过，保留原奖励</button>
+ <button class="minor" id="empty">测试无库存</button>
+ <small>每日最多 4 次 · 本地模拟不会产生收益</small>
+</dialog>
 </main><script>/*JS*/</script></body></html>

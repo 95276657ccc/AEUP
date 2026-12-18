@@ -1,0 +1,137 @@
+function checkOrderLabel(c){
+ const order=orders[profile.day%orders.length];
+ return profile.done?'巡回赛 · 已达标':order.test(c)?'委托达成 · 冲线领取':order.name
+}
+function clubLabels(){
+ const p=profile;
+ $('rideName').textContent=fleet[p.ride].name+'　/　'+p.coins+' 山币';
+ $('homeGoal').textContent=routes[p.course].name+'　·　'+(p.runs?goal()||'全收藏 · 挑战最佳纪录':'顺弯转向 5 次，完赛得 120 山币');
+ document.querySelectorAll('.wallet').forEach(el=>el.textContent=p.coins+' 山币')
+}
+function tour(){
+ if(!ready)return;
+ setMode('tour');title();
+ const order=checkDay(),p=profile;
+ $('routes').replaceChildren();
+ $('review').hidden=location.protocol!=='file:';
+ routes.forEach((r,i)=>{
+  const b=document.createElement('button'),open=unlocked(i);
+  b.disabled=!open;
+  b.className='routeCard route'+i;
+  const pb=p.records[recordId(i)]?.best;
+  const status=p.wins[i]?'已战胜':open?'挑战':'未解锁';
+  const tip=open?(pb?'最佳  '+format(pb):'金牌目标  '+format(r.gold)):'胜过'+routes[i-1].rival+' 或再完赛 '+(i*2-p.runs)+' 场';
+  b.innerHTML='<small>0'+(i+1)+'　/　'+r.sky+'　'+(r.metres/1000).toFixed(1)+' km　'+layouts[i].length+' 弯</small><strong>'+r.name+'</strong>'+
+   '<span>'+status+'　'+r.rival+'　'+format(r.pace[2])+'</span><span>'+tip+'</span><b>'+
+   (open?(p.course===i?'当前路线 · 出发':'选择并出发')+'　❯':'待解锁')+'</b>';
+  b.onclick=()=>{
+   if(!unlocked(i))return;
+   p.course=i;selectCourse(i);syncRecord();persist();launch()
+  };
+  $('routes').append(b)
+ });
+ $('mission').textContent='今日委托　/　'+order.name+' 并有效完赛　'+(p.done?'✓ 已领取':'＋60 山币')+'　　　当前车辆　'+fleet[p.ride].name
+}
+function openFleet(){
+ preview=profile.ride;previewPaint=profile.wearing[preview];showFleet()
+}
+function showFleet(){
+ const p=profile,i=preview,s=fleet[i],owned=p.owned[i];
+ $('fleet').replaceChildren();
+ fleet.forEach((v,j)=>{
+  const b=document.createElement('button');
+  b.classList.toggle('viewing',i===j);
+  b.innerHTML='<small>0'+(j+1)+'</small>'+v.name+'<span>'+(p.ride===j?'出战':p.owned[j]?'已入库':v.price+' 山币')+'</span>';
+  b.onclick=()=>{preview=j;previewPaint=p.wearing[j];showFleet()};
+  $('fleet').append(b)
+ });
+ $('carName').textContent=s.name;
+ $('handling').textContent=s.type+' · '+s.info;
+ $('equip').disabled=owned?p.ride===i:p.coins<s.price;
+ $('equip').textContent=owned?(p.ride===i?'当前出战':'切换出战'):(p.coins<s.price?gap(s.price):'购买并出战 · '+s.price);
+ $('previewPaint').textContent=previewPaint?'预览原色':'试色 · '+s.paint;
+ $('paint').disabled=!owned||(!p.paints[i]&&p.coins<paintCost);
+ $('paint').textContent=p.paints[i]?(p.wearing[i]?'使用原色':'装备 '+s.paint):'购入 '+s.paint+' · '+paintCost;
+ document.querySelector('.launch').textContent='驾驶 '+fleet[p.ride].name+'　❯';
+ $('garageHelp').textContent=!owned?'入库后可购买涂装':!p.paints[i]?'涂装仅改变外观':'涂装已入库';
+ clubLabels()
+}
+function purchase(paint){
+ const p=profile,i=preview;
+ if(mode!=='garage'||paint&&!p.owned[i])return;
+ const inventory=paint?p.paints:p.owned;
+ if(!inventory[i]){
+  const cost=paint?paintCost:fleet[i].price;
+  if(p.coins<cost)return;
+  p.coins-=cost;inventory[i]=true;p.stats.buys++
+ }
+ if(paint)p.wearing[i]=!p.wearing[i];
+ else p.ride=i;
+ previewPaint=p.wearing[i];syncRecord();persist();labels();showFleet()
+}
+function drawReceipt(){
+ const c=car,b=bill,p=profile,r=routes[p.course];
+ $('overline').textContent=r.name+'　/　'+(b.pb?'新纪录　':'')+(b.active?['铜牌','银牌','金牌'][b.tier]:'练习完赛');
+ $('status').textContent=format(c.time);
+ $('stats').textContent='极速 '+round(c.top*3.6)+' km/h　·　漂移 '+floor(c.drift)+' m　·　完美出弯 '+c.perfect+' 次　·　碰撞 '+c.hits+' 次　·　'+
+  (b.win?'战胜 '+r.rival:'对手 '+r.rival+'  '+delta(c.time-r.pace[2]));
+ $('segments').replaceChildren();
+ for(let i=0;i<3;i++){
+  const t=c.splits[i]-(c.splits[i-1]||0),prior=b.previous;
+  const diff=prior?t-(prior[i]-(prior[i-1]||0)):0;
+  const seg=document.createElement('span');
+  seg.innerHTML='S'+(i+1)+'　'+t.toFixed(3)+'　<b class="'+(diff<=0?'ahead':'behind')+'">'+(prior?delta(diff):'首次')+'</b>';
+  $('segments').append(seg)
+ }
+ $('earnings').textContent=b.active?b.items.map(([name,n])=>name+' +'+n).join('　'):'顺弯转向 '+c.turns+' / 5　·　下次在五个不同弯内顺向转弯即可领取奖金';
+ const extra=b.choice==='complete'?stipend:0;
+ $('balance').textContent='本局 +'+(b.total+extra)+'　 /　 余额 '+p.coins+' 山币　 ·　 '+(goal()||'全车库已集齐');
+ const next=[1,2].find(i=>!unlocked(i));
+ $('progress').textContent=b.opened?'已开放 '+routes[b.opened].name+'　·　选山路即可挑战':next?'再有效完赛 '+(next*2-p.runs)+' 场或战胜 '+routes[next-1].rival+' 解锁 '+routes[next].name:
+  p.wins.every(Boolean)?'三山制霸　·　挑战全车最佳纪录':'已开放全部山路　·　已战胜 '+p.wins.filter(Boolean).length+' / 3 位车手';
+ const goalRide=p.owned.indexOf(false);
+ $('nextGarage').textContent=goalRide>=0&&p.coins>=fleet[goalRide].price?'选购新车　❯':'去车库';
+ const node=$('perk');node.replaceChildren();
+ if(b.choice)node.textContent={complete:'模拟赞助 +120 已到账',cancel:'已跳过 · 比赛奖金已保留',empty:'模拟无库存 · 比赛奖金已保留'}[b.choice];
+ else if(b.offer&&saveOK){
+  const btn=document.createElement('button');btn.id='sponsor';
+  const price=goalRide>=0?fleet[goalRide].price:paintCost;
+  const immediate=p.coins<price&&p.coins+stipend>=price;
+  btn.textContent='▷　模拟看广告  +'+stipend+' 山币　·　'+(immediate?'可立即购'+(goalRide>=0?'车':'涂装'):'今日余 '+(dailyMax-p.claims)+' 次');
+  btn.onclick=()=>{
+   if($('trial').open||bill!==b||b.choice)return;
+   p.stats.opens++;$('trial').showModal();$('cancel').focus()
+  };
+  node.append(btn)
+ }
+}
+$('previewPaint').onclick=()=>{previewPaint=!previewPaint;showFleet()};
+$('paint').onclick=()=>purchase(true);
+$('equip').onclick=()=>purchase(false);
+$('choose').onclick=$('nextTrack').onclick=tour;
+$('toGarage').onclick=garage;
+$('nextGarage').onclick=()=>{
+ garage();
+ const carIndex=profile.owned.indexOf(false);
+ const target=carIndex>=0?carIndex:profile.paints.indexOf(false);
+ if(target>=0){
+  preview=target;previewPaint=carIndex<0;showFleet()
+ }
+};
+$('review').onclick=()=>{
+ const s=profile.stats;
+ $('sample').textContent=localTrial?'本地试玩 · 含模拟赞助':'本地试玩 · 纯免费组';
+ $('reviewRows').replaceChildren();
+ for(const [name,value] of [
+  ['开跑 / 冲线',s.starts+' / '+s.finishes],['有效完赛',profile.runs],
+  ['出现机会 / 打开',s.offers+' / '+s.opens],['完成 / 跳过 / 无库存',s.complete+' / '+s.cancel+' / '+s.empty],
+  ['领奖后再次开跑',s.after],['购买车或涂装',s.buys]]){
+   const line=document.createElement('div');
+   line.textContent=name;
+   const v=document.createElement('strong');v.textContent=value;line.append(v);$('reviewRows').append(line)
+ }
+ $('summary').showModal()
+};
+$('closeReview').onclick=()=>$('summary').close();
+for(const id of ['complete','cancel','empty'])$(id).onclick=()=>trialChoice(id);
+$('trial').oncancel=e=>{e.preventDefault();trialChoice('cancel')};

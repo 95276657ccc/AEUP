@@ -1,0 +1,89 @@
+/* Tour screens use the same 1600 x 900 stage as the driving HUD. */
+button:disabled{cursor:default;filter:saturate(.48);transform:none}
+#homeGoal{position:absolute;left:104px;top:480px;font-size:25px;color:#fff1ca;text-shadow:1px 3px 5px #130621}
+#menu{top:536px}
+#menu .minor{height:71px;width:345px;margin:7px 0 0 0;background:#170f28b8;padding-left:33px;border-left:5px solid #ffb446}
+#choose{padding-left:37px!important}
+#caption{font:italic bold 26px 'Microsoft YaHei';color:#ffe398;background:#1e112a99;padding:10px 20px}
+#pace,#lesson{position:absolute;left:63px;font-size:25px;background:#170e2699;border-left:5px solid #7df2eb;padding:6px 14px}
+#pace{top:174px;color:#83fff7}
+#lesson{top:223px;font-size:23px;border-color:#ffbe52}
+#hint{position:absolute;bottom:174px;left:50%;transform:translateX(-50%);background:#15102bcc;font-size:26px;white-space:nowrap;padding:8px 18px}
+#hint:empty{display:none}
+#drift{white-space:nowrap;background:#190f2aaa;padding:5px 12px}
+#drift:empty{display:none}
+#saveNote{position:absolute;z-index:9;bottom:105px;right:58px;color:#ffebba;background:#9c2344;padding:7px 14px;pointer-events:none}
+#saveNote:empty{display:none}
+[data-mode=tour] #tour{display:block}
+#tour{background:linear-gradient(90deg,#100b22f5,#25102cbe);padding:84px 90px}
+#tour h1{font-size:72px;font-weight:bold;font-style:italic}
+#tour .wallet{position:absolute;top:139px;right:96px;color:#ffcf57;font-size:30px}
+#routes{display:flex;gap:21px;margin-top:46px}
+.routeCard{flex:1;display:flex;flex-direction:column;align-items:flex-start;border-top:7px solid #ffaf4e;height:385px;padding:32px 29px 25px;gap:18px;background:linear-gradient(120deg,#451a32fa,#451a3299),var(--valley) 55% 40%/cover;text-shadow:1px 2px 4px #180a25}
+.route1{border-color:#c797ff;background:linear-gradient(115deg,#181446fc,#2e1666bb),var(--valley) center/cover}
+.route2{border-color:#80dee8;background:linear-gradient(115deg,#112847fc,#19506ab3),var(--valley) 95% center/cover}
+.routeCard:disabled{opacity:.78}
+.routeCard small{font:700 23px 'Microsoft YaHei';border:0;color:#ffe1a4;padding:0}
+.routeCard strong{font:italic 700 58px 'Microsoft YaHei'}
+.routeCard span{font-size:25px}
+.routeCard b{background:#ffce55;color:#211427;padding:13px 22px;font-size:26px;align-self:stretch;margin-top:auto;text-shadow:none}
+.routeCard:disabled b{background:#21182e99;color:#eee1fc}
+#mission{border-left:6px solid #ffaf4e;padding:15px 23px;background:#1d142ce8;margin-top:29px;font-size:27px}
+#toGarage{color:#ffcd57}
+footer button{font-size:26px;min-height:76px}
+#garage{text-align:left;background:linear-gradient(90deg,#110d23dc,transparent 56%)}
+#fleet{position:absolute;left:84px;top:280px;display:grid;gap:14px;width:345px}
+#fleet button{display:grid;grid-template-columns:55px 1fr;justify-items:start;align-items:center;gap:6px 12px;background:#160e27de;padding:22px 18px;border-left:6px solid #92657d;font-size:30px}
+#fleet button.viewing{background:#3a2037f5;border-left-color:#ffcb52;color:#ffdc72}
+#fleet small{grid-row:span 2;font:italic 30px Impact;border:0}
+#fleet span{font-size:22px;color:#f1cfca}
+#specs{position:absolute;left:89px;top:144px}
+#garage h1{margin:0;font-weight:bold;font-size:64px}
+#garage p{position:absolute;top:24px;left:405px;width:800px;letter-spacing:1px}
+#specs button{position:absolute;top:539px;width:340px;letter-spacing:1px;font-size:26px}
+#specs .minor{height:82px;background:#1b102be0;border-bottom:4px solid #ffa340}
+#previewPaint{left:368px}
+#paint{left:730px}
+#garageHelp{position:absolute;left:1094px;top:563px;white-space:nowrap;font-size:21px;text-shadow:1px 3px 4px #170922}
+#garage button:disabled{color:#c2b6c1;background:#281e35f2}
+#nextActions{display:flex;justify-content:center;align-items:center;gap:24px}
+#receipt,#nextTrack,#nextGarage{display:none}
+[data-mode=finish] #receipt,[data-mode=finish] #nextTrack,[data-mode=finish] #nextGarage{display:block}
+[data-mode=finish] #overlay{background:linear-gradient(115deg,#0e0a20ed,#1c1029da)}
+[data-mode=finish] #overlay>div{width:1080px}
+[data-mode=finish] #overlay #music,[data-mode=finish] #overlay #motion{display:none}
+[data-mode=finish] #status{font:italic 104px/1.1 Impact,Arial}
+[data-mode=finish] #overline{font-size:29px}
+[data-mode=finish] #stats{letter-spacing:1px;margin:15px 0 27px}
+#segments{display:grid;grid-template-columns:repeat(3,1fr);font:bold 24px Consolas,monospace;padding:21px 0;border-block:2px solid #fbad8f66;background:#100b2588}
+.ahead{color:#78ebdf}.behind{color:#ff967e}
+#earnings{margin:23px auto 10px;font-size:24px;color:#eedbdb}
+#balance{color:#ffcf58;font-size:32px}
+#progress{margin:14px auto 0;font-size:25px}
+#perk{display:flex;align-items:center;justify-content:center;height:116px;color:#8be3da}
+#sponsor{border:2px solid #79d8d6;background:#102738;padding:17px 34px;font-size:25px;color:#acf6f0}
+#overlay #nextActions button{margin:0;height:86px}
+#nextTrack,#nextGarage{background:#392444;width:250px;border-bottom:4px solid #a575a6;font-size:28px}
+#overlay .back{margin-top:14px;height:69px;font-size:25px}
+#summary,#trial{width:760px;height:630px;max-width:none;max-height:none;inset:50% auto auto 50%;margin:-315px 0 0 -380px;padding:56px 35px;border:0;border-top:7px solid #ffbd4c;text-align:center;background:#21142f;color:#fff5e0}
+#summary::backdrop,#trial::backdrop{background:#0e081cde}
+#trial h1{font-size:58px;font-weight:700}
+#trial p{line-height:1.6;font-size:27px;letter-spacing:0}
+#summary button,#trial button{margin:6px auto;height:78px;width:440px;letter-spacing:1px}
+#summary small,#trial small{display:block;color:#d3bbc8;margin-top:14px}
+@media (pointer:coarse){
+ #menu small{display:none}
+ #home footer>div:first-child{display:none}
+ #hint{bottom:177px}
+ #drift{bottom:29px;font-size:28px}
+ #touch{gap:14px}
+ #touch button{width:130px}
+ #touch button:nth-child(3){margin-left:auto}
+}
+
+#review{position:absolute;top:147px;right:304px;color:#94eeea;font-size:24px;padding:13px 23px;background:#140e25bb}
+#reviewRows{margin:22px auto 34px;width:580px;text-align:left}
+#reviewRows div{padding:10px 0;border-bottom:1px solid #ffffff35;font-size:26px}
+#reviewRows strong{float:right;color:#ffce59}
+#menu svg{flex-shrink:0}
+#trial button:focus-visible,#summary button:focus-visible{outline:3px solid #ffe297}

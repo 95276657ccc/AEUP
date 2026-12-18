@@ -1,7 +1,8 @@
+const topSpeed=58; // metres per second, including boost
 let car, smoke=[],skids=[], count=0, previous, best=0,flash=0, notice='', ghost=[], record=[], oldBest;
 const key=new Set(),held=(...a)=>a.some(k=>key.has(k));
 function resetCar(){
- car={x:0,v:0,vx:0,d:0,steer:0,pan:0,slip:0,yaw:0,spin:0,boost:0,charge:0,hit:0,time:0,top:0,drift:0,brake:false,sector:0,shake:0};
+ car={kick:0,perfect:0,charged:false,hits:0,boosts:0,turns:0,lastTurn:-1,usedTurn:0,splits:[],x:0,v:0,vx:0,d:0,steer:0,pan:0,slip:0,yaw:0,spin:0,boost:0,charge:0,hit:0,time:0,top:0,drift:0,brake:false,sector:0,shake:0};
  smoke=[];skids=[];travel=flash=0;record=[]
 }
 function format(sec){
@@ -9,46 +10,74 @@ function format(sec){
  return pad(floor(n/60000))+':'+pad(floor(n/1000)%60)+'.'+pad(n%1000,3)
 }
 function notify(t,len=1.1){notice=t;flash=len}
+function cornerSpeed(k,wet,spec){
+ return sqrt((wet?34:39)*spec.grip/max(.001,abs(k)))
+}
 function update(dt){
  const c=car;
  const gas=held('KeyW','ArrowUp'), stop=held('KeyS','ArrowDown'), turn=+held('KeyD','ArrowRight')-held('KeyA','ArrowLeft');
- const k=kappa(c.d), dir=Math.sign(k);
+ const k=kappa(c.d), dir=Math.sign(k),spec=fleet[profile.ride],wet=profile.course===2&&!tunnel(c.d);
+ if(c.usedTurn!==turn)c.usedTurn=0;
+ if(!c.usedTurn&&dir*turn>0&&abs(k)>.006){
+   const j=bends.findIndex(([a,b])=>a<=c.d&&c.d<b);
+   if(j>c.lastTurn){c.turns++;c.lastTurn=j;c.usedTurn=turn}
+ }
  c.time+=dt;c.brake=stop;
- c.steer=approach(c.steer,turn,turn?8:11,dt);
+ // Ease small corrections at speed, but react promptly to a deliberate reversal.
+ const counter=c.steer*turn<0;
+ const sensitivity=1-.22*sat((c.v-24)/26)*(1-abs(c.steer));
+ const rate=counter?15:turn?9*sensitivity:15;
+ c.steer=approach(c.steer,turn,rate,dt);
+ c.kick=max(0,c.kick-3*dt);
  const hand=held('Space')&&c.v>13,slide=hand&&abs(c.steer)>.18;
  c.slip=approach(c.slip,slide?1:0,slide?6:4,dt);
  c.boost=max(0,c.boost-dt);c.hit=max(0,c.hit-dt);c.shake=max(0,c.shake-3.8*dt);
- if(slide&&dir*turn>0&&abs(k)>.006){
-   c.charge=min(1.6,c.charge+dt);c.drift+=dt*c.v
+ if(slide&&dir*c.steer>.18&&dir*turn>0&&abs(k)>.006&&!c.hit){
+   c.charge=min(1.6,c.charge+dt);c.drift+=dt*c.v;
+   if(!c.charged&&c.charge>.44){c.charged=true;tone(740,.075,920)}
  }else if(!hand&&c.charge>0){
-   if(c.charge>.44&&!stop&&!c.hit){c.boost=.42+c.charge*.52;notify('出弯加速',.85);tone(610,.11,960)}
-   c.charge=0
+   if(c.charged&&!stop&&!c.hit){
+     const bend=bends[c.lastTurn],exit=bend&&c.d-bend[1];
+     const precise=bend&&exit>=-17&&exit<=10&&abs(c.x)<3.5;
+     c.boosts++;c.kick=precise?1:.6;
+     c.boost=.42+c.charge*.52+(precise?.25:0);
+     if(precise)c.perfect++;
+     notify(precise?'完美出弯':'出弯加速',.85);tone(610,.14,precise?1360:960)
+   }
+   c.charge=0;c.charged=false
  }
  const speed=c.v;
- const acc=(gas?9.6:0)-1.3-.00293*speed*speed-(stop?16:0)-(hand?4.3:0)+(c.boost>0?9:0);
- c.v=sat(c.v+dt*acc,0,58);
+ const scraping=courseIndex&&c.hit>0;
+ const acc=(gas&&!stop&&!scraping?spec.power:0)-1.3-.00293*speed*speed-(stop?18:0)-(hand?spec.drag:0)+(c.boost>0?spec.boost:0);
+ c.v=sat(c.v+dt*acc,0,topSpeed);
  // The assisted steering follows the road tangent. Inertia still pushes the rear outward.
- const side=c.steer*c.v*(.242+c.slip*.044)-k*c.v*c.v*(.268-.081*c.slip);
- c.vx=approach(c.vx,side,6.9-c.slip*2.6,dt);
+ // Tight radii in the two extended courses load the outside tyres above turn-in speed.
+ const load=courseIndex?sat((abs(k)-1/50)*86):0;
+ const excess=sat((c.v-cornerSpeed(k,wet,spec))/12);
+ const push=1+load*excess*(.48-.14*c.slip);
+ const side=c.steer*c.v*(.242+c.slip*.044)-k*c.v*c.v*(.268-.081*c.slip)*(wet?1.13:1)*push/spec.grip;
+ c.vx=approach(c.vx,side,spec.response-c.slip*2.6-(wet?1.1:0)+(counter?3:0),dt);
  c.x+=c.vx*dt;
  if(abs(c.x)>4.86){
    const sign=Math.sign(c.x);c.x=4.84*sign;
    if(c.hit<=0&&c.v>5){
-     c.v*=.68;c.hit=.75;c.boost=c.charge=0;c.shake=1;collision();notify('擦碰护栏',.63)
+     c.hits++;c.v*=courseIndex?.58:.68;c.hit=courseIndex?1.05:.75;c.boost=c.charge=c.kick=0;c.charged=false;c.shake=1;collision();notify('擦碰护栏',.63)
      for(let i=0;i<12;i++)particle(sign,true,c.x+sign*.9,c.d)
    }
    c.vx=-sign*max(1.7,abs(c.vx)*.45)
  }
- c.yaw=approach(c.yaw,(c.steer*(.15+.48*c.slip)+k*2.3)*sat(c.v/11),8,dt);
+ c.yaw=approach(c.yaw,(c.steer*(.15+.48*c.slip)+k*2.3)*sat(c.v/11),counter?12:8,dt);
  c.pan=approach(c.pan,reduced?0:c.steer*.43,4,dt);
  c.d+=dt*c.v*(1-.033*abs(c.steer)-.03*c.slip);
- c.spin=(c.spin-dt*c.v/.31)%(PI/4);c.top=max(c.top,c.v);travel=c.d;
+ c.spin=(c.spin-dt*c.v/(profile.ride===2?.34:.32))%(PI*2);c.top=max(c.top,c.v);travel=c.d;
  if(c.slip>.36||stop&&c.v>21){
     if(!skids.length||c.d-skids[skids.length-1].d>.63){
        // Recover each wheel's road coordinates from its projected contact point.
        const contacts=[];
-       for(const s of [-1,1]){
-         const [X,Y]=projectLocal(s*56.5*cos(c.yaw)-95*sin(c.yaw),s*56.5*sin(c.yaw)+95*cos(c.yaw),0,chaseTilt);
+       const rig=rigs[profile.ride];
+       for(const wheel of rig.parts.slice(1,3)){
+         const wx=wheel.pivot[0]-rig.center[0],wy=wheel.pivot[1]-rig.center[1],s=Math.sign(wx);
+         const [X,Y]=projectLocal(wx*cos(c.yaw)+wy*sin(c.yaw),wx*sin(c.yaw)-wy*cos(c.yaw),0,chaseTilt);
          const z=1/(1+Y/(unitsPerMetre*cameraHeight));
          const x=c.x+X*z/unitsPerMetre,d=c.d+cameraDistance*(z-1);
          contacts.push({x,d});
@@ -59,7 +88,11 @@ function update(dt){
  }
  while(skids.length&&(skids.length>50||skids[0].d<c.d-8))skids.shift();
  if(c.d>=lengthM){c.d=lengthM;finish();return}
- if(floor(c.d/1000)>c.sector){c.sector++;notify('SECTOR 0'+(c.sector+1)+'   /   '+format(c.time),1.65);tone(880,.19,1030)}
+ if(floor(c.d/sectorM)>c.sector){
+   const prior=profile.records[recordId()]?.splits?.[c.sector];
+   c.splits.push(c.time);c.sector++;
+   notify('S'+c.sector+'  '+(prior?delta(c.time-prior):format(c.time)),1.65);tone(880,.19,1030)
+ }
  if(c.time*10>=record.length)record.push([round(c.d*10),round(c.x*100),round(c.yaw*100)])
 }
 // Soft-edged, irregular pixel clusters. Cache once instead of drawing circles per frame.
@@ -112,7 +145,7 @@ function raceScene(dt){
  if(c.shake&&!reduced)g.translate(round(c.shake**2*sin(clock*102)*5),round(c.shake**2*cos(clock*146)*4));
  drawRoad();
  const a=project(c.d),x=a.x+c.x*a.u,y=a.y;
- if(!tunnel(c.d))petals(true,c.v);
+ if(!profile.course&&!tunnel(c.d))petals(true,c.v);
  if(ghost.length&&mode==='drive'){
     const t=c.time*10,j=floor(t),m=ghost[j],n=ghost[j+1];
     if(m&&n){
@@ -126,6 +159,7 @@ function raceScene(dt){
     }
  }
  if(c.boost>0){
+    if(!reduced&&c.kick>0)bloom(x,y+17,118,46,'#5befff',c.kick*.5);
     bloom(x,y+25,99,29,'#27bcff',.83);
     if(!reduced)for(let i=0;i<14;i++){
       let u=((clock*1.9+i*.219)%1),s=i%2?1:-1;
@@ -134,6 +168,12 @@ function raceScene(dt){
  }
  effects(dt);
  vehicle(x,y,a.u/43,PI+c.yaw,chaseTilt,{brake:c.brake||c.slip>.37,boost:c.boost>0,steer:c.steer*.26,spin:c.spin,roll:c.steer*.026,pitch:c.v>2?(c.brake?-.022:.009):0});
+ if(profile.course===2&&!tunnel(c.d)){
+   for(let i=0;i<148;i++){
+    const x=(i*137+clock*82)%832-16,y=(i*i*17+clock*495+c.d*3)%468-12;
+    line('#c1e1ff77',1.2,x,y,x-3,y+7+c.v*.14)
+   }
+ }
  g.restore();
  hud()
 }
@@ -141,16 +181,29 @@ function hud(){
  const c=car;
  $('time').textContent=format(c.time);$('speed').textContent=round(c.v*3.6);
  $('gear').textContent=gear();$('rev').firstElementChild.style.width=round(rpm()*100)+'%';
- $('distance').textContent=(c.d/1000).toFixed(2)+'  /  3.00 KM';$('fill').style.width=c.d/30+'%';
+ $('distance').textContent=(c.d/1000).toFixed(2)+'  /  '+(lengthM/1000).toFixed(2)+' KM';$('fill').style.width=100*c.d/lengthM+'%';
  const next=bends.find(([a,b])=>a-c.d<max(85,c.v*2.6)&&b>c.d+8);
  const sign=$('direction');
  sign.style.display=next&&mode==='drive'?'flex':'none';
  if(next){
    const [a,b,r]=next;
-   sign.innerHTML='<b>'+(r>0?'↱':'↰')+'</b>'+(a>c.d?Math.ceil((a-c.d)/5)*5+' m':(abs(r)<60?'急弯':'弯道'));
+   const limit=cornerSpeed(1/r,courseIndex===2&&!tunnel(a),fleet[profile.ride])*1.18;
+   const brake=courseIndex&&abs(r)<(courseIndex===2?39:40)&&c.v>limit+1;
+   const warning=brake?'　刹至 '+round(limit*3.6)+' km/h':'';
+   sign.innerHTML='<b>'+(r>0?'↱':'↰')+'</b>'+(a>c.d?Math.ceil((a-c.d)/5)*5+' m':(abs(r)<60?'急弯':'弯道'))+warning;
    sign.classList.toggle('tight',abs(r)<60)
  }
  $('call').textContent=mode==='count'?String(Math.ceil(count)):c.time<.72?'GO!':c.v<.1?(matchMedia('(pointer:coarse)').matches?'按住油门加速':'按 W 或 ↑ 加速'):'';
  $('call').classList.toggle('long',$('call').textContent.length>4);
- $('drift').textContent=flash>0?notice:c.charge>.1?'DRIFT  '+round(c.charge*62.5)+'%':'';
+ const can=c.charged&&!c.hit&&!c.brake;
+ const finishD=bends[c.lastTurn]?.[1];
+ const sweet=can&&abs(c.x)<3.5&&c.d>=finishD-17&&c.d<=finishD+10;
+ $('drift').style.color=sweet?'#79ffed':'';
+ $('drift').textContent=sweet?'现在松开 · 完美出弯':can?'松开漂移 · 加速 '+round(c.charge*62.5)+'%':flash>0?notice:c.charge>.1?'DRIFT  '+round(c.charge*62.5)+'%':'';
+ const r=routes[profile.course],j=min(2,c.sector),prev=j?r.pace[j-1]:0;
+ const t=(c.d-j*sectorM)/sectorM;
+ const target=prev+(r.pace[j]-prev)*(j?t:t+.13*(1-t)*(1-exp(-t*12)));
+ $('pace').textContent=r.rival+'  '+(c.d<180?'目标 '+format(r.pace[2]):delta(c.time-target));
+ $('lesson').textContent=c.turns<5?'顺弯转向  '+c.turns+' / 5':checkOrderLabel(c);
+ $('hint').textContent=profile.runs===0&&c.time<17?(c.d<70?'按住油门 · 看到箭头后短按转向':c.d<260?'顺弯转向，按住漂移键':'出现加速提示时松开漂移键'):'';
 }
