@@ -46,7 +46,7 @@ function showFleet(){
   $('fleet').append(b)
  });
  $('carName').textContent=s.name;
- $('handling').textContent=s.type+' · '+s.info;
+ $('handling').textContent=s.type+' · '+s.info+'　｜　极速 '+s.cruise+'　出弯加速 '+s.limit+' km/h';
  $('equip').disabled=owned?p.ride===i:p.coins<s.price;
  $('equip').textContent=owned?(p.ride===i?'当前出战':'切换出战'):(p.coins<s.price?gap(s.price):'购买并出战 · '+s.price);
  $('previewPaint').textContent=previewPaint?'预览原色':'试色 · '+s.paint;
@@ -107,14 +107,21 @@ function drawReceipt(){
  clubLabels();
  if(!b.choice||b.choice==='complete')startTally(price);
  const node=$('perk');node.replaceChildren();
- if(b.choice)node.textContent={complete:'模拟赞助 +120 已到账',cancel:'已跳过 · 比赛奖金已保留',empty:'模拟无库存 · 比赛奖金已保留'}[b.choice];
+ if(b.choice)node.textContent={
+  complete:(localTrial?'模拟赞助':'观看奖励')+' +'+stipend+' 山币已到账',
+  cancel:'已跳过 · 比赛奖金已保留',
+  empty:(localTrial?'模拟无库存':'广告暂不可用')+' · 比赛奖金已保留'
+ }[b.choice];
  else if(b.offer&&saveOK){
   const btn=document.createElement('button');btn.id='sponsor';
   const immediate=p.coins<price&&p.coins+stipend>=price;
-  btn.textContent='▷　模拟看广告  +'+stipend+' 山币　·　'+(immediate?'可立即购'+(goalRide>=0?'车':'涂装'):'今日余 '+(dailyMax-p.claims)+' 次');
+  btn.textContent='▷　'+(localTrial?'模拟看广告':'完整观看广告')+' +'+stipend+' 山币　·　'+(immediate?'可立即购'+(goalRide>=0?'车':'涂装'):'今日余 '+(dailyMax-p.claims)+' 次');
   btn.onclick=()=>{
-   if($('trial').open||bill!==b||b.choice)return;
-   updateTally(true);p.stats.opens++;$('trial').showModal();$('cancel').focus()
+   if(btn.disabled||$('trial').open||mode!=='finish'||bill!==b||b.choice||!saveOK)return;
+   updateTally(true);p.stats.opens++;
+   if(localTrial){$('trial').showModal();$('cancel').focus()}
+   else if(rewardVideo.available())rewardVideo.play(b,btn);
+   else settleSponsor(b,'empty')
   };
   node.append(btn)
  }

@@ -98,7 +98,8 @@ function sceneBeat(time,scene,tick){
  if(m%8>=4)voice(t,note-12,.65,.084,'triangle')
 }
 function backing(){
- const now=ac.currentTime,want=musicOn&&!muted&&!document.hidden?mode:'';
+ const sceneMode=mode==='guide'?(practice.paused||practice.stopped?'pause':'drive'):mode;
+ const now=ac.currentTime,want=musicOn&&!muted&&!document.hidden?sceneMode:'';
  if(track!==want){
    if(track==='drive')driveStep=step;
    if(bus)bus.gain.setTargetAtTime(0,now,want?.105:.022);

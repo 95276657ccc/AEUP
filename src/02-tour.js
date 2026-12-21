@@ -1,10 +1,17 @@
+// Cruise and boost limits are in km/h. Physics uses metres and seconds.
 const fleet=[
- {name:'白隼 86',type:'均衡型',info:'转向灵活，适合熟悉路线',price:0,paint:'柠檬汽水',power:9.6,response:6.9,grip:1,boost:9,drag:4.3},
- {name:'赤焰 RS',type:'漂移型',info:'侧滑更久，出弯加速更强',price:600,paint:'樱花霞',power:9.35,response:6.3,grip:.97,boost:12,drag:3.6},
- {name:'蓝潮 GT',type:'抓地型',info:'湿地稳定，适合短按修正',price:1200,paint:'薄荷冰',power:9.45,response:8,grip:1.09,boost:7,drag:5}
+ {name:'白隼 86',type:'均衡型',info:'转向轻快，连续弯容易回正',price:0,paint:'柠檬汽水',
+  cruise:224,limit:240,power:11,brake:21,boost:11,drag:4.3,grip:1,wet:1.12,
+  steerRate:12,response:8.5,slideIn:6,recover:5.5,chargeTime:.40,angle:.46,pitch:124},
+ {name:'赤焰 RS',type:'漂移型',info:'甩尾持久，出弯冲刺最强',price:660,paint:'樱花霞',
+  cruise:244,limit:280,power:9.6,brake:17,boost:18,drag:3.2,grip:.96,wet:1.16,
+  steerRate:8,response:6.2,slideIn:9,recover:3.1,chargeTime:.32,angle:.68,pitch:145},
+ {name:'蓝潮 GT',type:'抓地型',info:'起步快，重刹稳，擅长雨战',price:1320,paint:'薄荷冰',
+  cruise:236,limit:260,power:12.8,brake:27,boost:10,drag:6,grip:1.12,wet:1.035,
+  steerRate:7,response:7.3,slideIn:4,recover:8,chargeTime:.50,angle:.29,pitch:101}
 ];
 const routes=[
- {name:'秋名山',metres:3000,sky:'黄昏',rival:'莲',pace:[30,56,82],gold:72,silver:88},
+ {name:'暮光弯道',metres:3000,sky:'黄昏',rival:'莲',pace:[30,56,82],gold:72,silver:88},
  {name:'星港岭',metres:7200,sky:'夜色',rival:'澪',pace:[57,115,173],gold:158,silver:190},
  {name:'雾川峠',metres:10800,sky:'阵雨',rival:'凛',pace:[88,180,274],gold:254,silver:305}
 ];
@@ -124,20 +131,26 @@ function settle(c){
  }
  const total=items.reduce((s,a)=>s+a[1],0);
  p.coins+=total;
- const offer=localTrial&&saveOK&&active&&p.runs-p.lastOffer>=2&&p.claims<dailyMax&&p.coins<remainingCost();
+ const offer=saveOK&&active&&p.runs-p.lastOffer>=2&&p.claims<dailyMax&&p.coins<remainingCost()&&
+  (localTrial||rewardVideo.available());
  if(offer){p.lastOffer=p.runs;p.stats.offers++}
  bill={active,win,first,tier,pb,items,total,previous:prev?.splits,
   opened:[1,2].find(n=>unlocked(n)&&!nowOpen.includes(n)),offer,choice:''};
  if(!persist())bill.offer=false
 }
-// This is an offline choice simulator only. It is never enabled on a hosted page.
-function trialChoice(choice){
- if(!$('trial').open||!localTrial||mode!=='finish'||!bill?.offer||bill.choice||!saveOK)return;
+function settleSponsor(receipt,choice){
+ if(mode!=='finish'||bill!==receipt||!receipt?.offer||receipt.choice||!saveOK)return;
  if(!['complete','cancel','empty'].includes(choice))return;
- checkDay();bill.choice=choice;
+ checkDay();
+ if(choice==='complete'&&profile.claims>=dailyMax)choice='empty';
+ receipt.choice=choice;
  profile.stats[choice]++;
- if(choice==='complete'&&profile.claims<dailyMax){
+ if(choice==='complete'){
   profile.coins+=stipend;profile.claims++;profile.awaitStart=true
  }
- $('trial').close();persist();drawReceipt()
+ persist();drawReceipt()
+}
+function trialChoice(choice){
+ if(!localTrial||!$('trial').open)return;
+ $('trial').close();settleSponsor(bill,choice)
 }

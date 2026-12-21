@@ -18,7 +18,7 @@ p.wait_for_function('()=>ready')
 assert ev("best===0&&!ghost.length&&profile.records['1-0'].best===64")
 assert ev("""()=>routes.every((r,i)=>{
  selectCourse(i);
- return lengthM/topSpeed>=[0,120,180][i]&&sectorM%4===0&&
+ return lengthM===r.metres&&sectorM%4===0&&
  bends.every(([a,b,r],n)=>a<b&&a>(bends[n-1]?.[1]||0)&&b<lengthM&&r)&&
  curve.every(Number.isFinite)&&heading.every(Number.isFinite)
 })""")
@@ -69,9 +69,10 @@ for i in range(3):
         ev("([i,j])=>{profile.ride=j;profile.course=i;selectCourse(i);syncRecord()}",[i,j])
         result=ev(pilot)
         print('route',i,'ride',j,'time, hits, perfect, boosts, splits',result)
-        assert ev("""mode==='finish'&&car.d===lengthM&&car.time>=lengthM/topSpeed&&
+        assert ev("""mode==='finish'&&car.d===lengthM&&car.time>=lengthM/(fleet[profile.ride].limit/3.6)&&
+            car.time>=[0,120,180][profile.course]&&
             car.splits.length===3&&car.splits[0]<car.splits[1]&&car.splits[1]<car.time&&
-            car.top<=topSpeed&&car.charge>=0&&bill.active&&bill.win&&ghost.length>car.time*9.9""")
+            car.top<=fleet[profile.ride].limit/3.6&&car.charge>=0&&bill.active&&bill.win&&ghost.length>car.time*9.9""")
 p.reload()
 p.wait_for_function('()=>ready')
 assert ev("profile.records['2-0'].best===65&&profile.records[recordId()].best>180&&ghost.length>1800")

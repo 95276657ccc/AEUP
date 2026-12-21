@@ -2,13 +2,13 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>AKINA 86 · 秋名山下山计时赛</title>
+<title>暮岭漂移</title>
 <style>/*CSS*/</style>
 </head>
 <body>
 <main id="frame" data-mode="title">
-<canvas width="800" height="450" id="scene" aria-label="秋名山赛车游戏"></canvas>
-<div id="brand"><svg width="65" height="38" viewBox="0 0 65 38" fill="currentColor"><path d="M0 34 30 1 44 16 51 9 65 34H49L30 10 9 34ZM16 34 30 19 41 34Z"/></svg>峠 <span>/</span> AKINA PASS</div>
+<canvas width="800" height="450" id="scene" aria-label="暮岭漂移赛车游戏"></canvas>
+<div id="brand"><svg width="65" height="38" viewBox="0 0 65 38" fill="currentColor"><path d="M0 34 30 1 44 16 51 9 65 34H49L30 10 9 34ZM16 34 30 19 41 34Z"/></svg>暮岭漂移 <span>/</span> PASS CLUB</div>
 <div id="tools">
 <button id="radio" title="背景配乐 (B)"><svg viewBox="0 0 32 32"><path d="M12 23V8L27 5V20M12 13L27 10"/><g fill="currentColor"><ellipse cx="8" cy="24" rx="4" ry="3"/><ellipse cx="23" cy="21" rx="4" ry="3"/></g></svg><span></span></button>
 <button id="pause" aria-label="暂停" title="暂停 (Esc)"><svg><path d="M9 6v20M22 6v20" stroke-width="6"/></svg></button>
@@ -17,18 +17,21 @@
 </div>
 <section id="home">
 <div id="heading">
-<div class="eyebrow"><i></i> 秋 名 山 <em></em> 下 山 计 时 赛</div>
-<svg id="logo" viewBox="-34 -5 610 132" role="img" aria-label="AKINA 86">
+<div class="eyebrow"><i></i> 山 路 巡 回 <em></em> 下 山 计 时 赛</div>
+<svg id="logo" viewBox="-34 -5 610 132" role="img" aria-label="暮岭漂移">
 <defs>
 <linearGradient id="chrome" x2="0" y2="1"><stop stop-color="#fffef4"/><stop offset=".55" stop-color="#fff7db"/><stop offset=".56" stop-color="#ffdfc6"/><stop offset="1" stop-color="#fff8e4"/></linearGradient>
 <linearGradient id="red" x2="0" y2="1"><stop stop-color="#ffbc47"/><stop offset=".45" stop-color="#ff6337"/><stop offset="1" stop-color="#ff244e"/></linearGradient>
-<path id="akina" fill-rule="evenodd" d="M0 107 30 0H98V107H66V86H41L35 107ZM47 63H66V20H59ZM105 0H136V40L164 0H201L160 53 186 107H150L136 70V107H105ZM205 0H236V107H205ZM243 0H276L295 51V0H324V107H293L272 54V107H243ZM330 107 360 0H428V107H396V86H371L365 107ZM377 63H396V20H389Z"/>
-<path id="eight" fill-rule="evenodd" d="M0 12 12 0H78L90 12V45L80 54 90 63V95L78 107H12L0 95V63L10 54 0 45ZM32 21V43H58V21ZM32 64V86H58V64ZM97 12 109 0H191L184 22H130V40H176L187 51V95L175 107H109L97 95ZM130 61V86H156V61Z"/>
+<g id="driftTitle" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="119" font-weight="900" letter-spacing="4">
+<text y="99">暮岭</text><text x="250" y="99">漂移</text>
+</g>
 </defs>
-<g transform="translate(16 3) skewX(-16) scale(.84 1)">
-<g fill="#180f2b" stroke="#180f2b" stroke-width="10" transform="translate(0 7)"><use href="#akina"/><use href="#eight" x="439"/></g>
-<use href="#akina" fill="url(#chrome)"/><use href="#eight" x="439" fill="url(#red)"/>
-<path fill="#fff8e6" d="M-32 35H43L40 39ZM-46 54H41L38 61ZM-60 75H30V81Z"/>
+<g transform="translate(23 6) skewX(-15) scale(1.04 1)" stroke-linejoin="round">
+<use href="#driftTitle" fill="#180f2b" stroke="#180f2b" stroke-width="12" y="6"/>
+<g fill="url(#chrome)" stroke="url(#chrome)" stroke-width="3" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="119" font-weight="900" letter-spacing="4">
+<text y="99">暮岭</text><text x="250" y="99" fill="url(#red)" stroke="url(#red)">漂移</text>
+</g>
+<path fill="#fff8e6" d="M-32 35H0V39ZM-46 54H-2V60ZM-60 75H-5V81Z"/>
 </g></svg>
 <div class="under"><b>DOWNHILL</b> TIME ATTACK <s></s></div>
 </div>
@@ -37,7 +40,7 @@
 <button id="showCar" class="minor"><svg viewBox="0 0 40 28" width="36" height="26"><path d="M3 18V12L7 10 11 3H29L33 10 37 12V23H32V20H8V23H3Z M7 10H33 M8 15H13M27 15H32" fill="none" stroke="currentColor" stroke-width="2.6"/></svg> 巡回车库 <small>G</small></button>
 <button id="choose" class="minor">山路巡回赛 <small>T</small></button></div>
 <div id="caption"><i></i><span id="rideName"></span></div>
-<footer><div><kbd>W</kbd> 加速　<kbd>S</kbd> 刹车　<kbd>A</kbd><kbd>D</kbd> 转向　<kbd>空格</kbd> 漂移</div><div class="record">BEST　<span class="best">--:--.---</span></div></footer>
+<footer><div><kbd>W</kbd> 加速　<kbd>S</kbd> 刹车　<kbd>A</kbd><kbd>D</kbd> 转向　<kbd>空格</kbd> 漂移</div><button id="learn"><i></i> 新手引导　›</button><div class="record">BEST　<span class="best">--:--.---</span></div></footer>
 </section>
 <section id="garage">
  <div id="delivery" role="status"><strong></strong><span></span></div>
@@ -64,7 +67,27 @@
 <div id="route"><div id="track"><div id="fill"></div></div><span id="distance"></span></div>
 <div id="dial"><span id="gear">1</span><span id="speed">0</span><small>KM/H</small><div id="rev"><div></div></div></div>
 <div id="pace"></div><div id="lesson"></div><div id="hint"></div><div id="direction"></div><div id="call"></div><div id="drift"></div>
-<div id="touch"><button data-k="ArrowLeft">◀</button><button data-k="ArrowRight">▶</button><button data-k="Space">漂移</button><button data-k="ArrowDown">刹车</button><button data-k="ArrowUp">油门</button></div>
+<div id="guide">
+ <div id="guideStep"><i></i> 新手引导　<span></span></div>
+ <button id="leaveGuide"></button>
+ <button id="guidePause" aria-label="暂停教学">Ⅱ</button>
+ <div id="coach" role="status">
+  <b id="guideSign"></b>
+  <div><strong id="guideAction"></strong><div id="guideTip"></div></div>
+  <div id="guideMeter"></div>
+ </div>
+ <button id="guideStart" class="major">开始比赛　❯❯</button>
+ <button id="guideResume" class="major">继续练习　❯</button>
+</div>
+<div id="touch">
+ <button data-k="ArrowLeft" aria-label="左转"><svg viewBox="0 0 80 64" aria-hidden="true"><path d="M25 4H47L23 32 47 60H25L1 32Z"/><path class="trail" d="M57 4H74L50 32 74 60H57L33 32Z"/></svg></button>
+ <button data-k="ArrowRight" aria-label="右转"><svg viewBox="0 0 80 64" aria-hidden="true"><path d="M25 4H47L23 32 47 60H25L1 32Z"/><path class="trail" d="M57 4H74L50 32 74 60H57L33 32Z"/></svg></button>
+ <button data-k="ArrowDown"><svg viewBox="0 0 64 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5"><circle cx="32" cy="24" r="19"/><path d="M11 6Q-4 24 11 42M53 6Q68 24 53 42M32 12V27M32 31V36"/></svg>刹车</button>
+ <button data-k="Space"><svg viewBox="0 0 84 76" aria-hidden="true">
+  <g transform="rotate(13 48 25)" fill-rule="evenodd"><path d="M19 39V23L25 17 30 5H66L71 17 77 23V39H72V44H62V39H34V44H24V39ZM35 11L31 19H65L61 11ZM25 26V31H38L36 26ZM58 26L56 31H71V26Z"/></g>
+  <path d="M20 42H30C-3 55 46 54 15 73H2C38 54-13 58 20 42ZM58 51H68C41 61 80 62 54 75H41C74 63 26 61 58 51Z"/>
+ </svg>漂移</button>
+</div>
 </section>
 <section id="runout">
  <div id="flag"><strong>FINISH</strong><div id="lineTime"></div></div>
@@ -94,11 +117,16 @@
  </div>
  <div id="earnings"></div>
  <div id="toward"><div id="collection"></div><div id="meter"><div></div></div></div>
- <div id="progress"></div><div id="perk"></div>
+ <div id="progress"></div><div id="perk" role="status"></div>
 </div>
 <div id="nextActions"><button class="major" id="resume"></button><button id="nextTrack">选山路</button><button id="nextGarage">去车库</button></div>
 <button class="minor" id="restart">重新开始　 R</button>
-<button class="minor back">返回主菜单</button><button class="minor" id="music"></button><button class="minor" id="motion"></button></div></section>
+<button class="minor back">返回主菜单</button>
+<div id="pauseSettings">
+ <button class="minor" id="music"></button>
+ <button class="minor" id="motion"></button>
+ <button class="minor" id="ghostToggle" aria-label="最佳成绩车影"></button>
+</div></div></section>
 <div id="saveNote" role="status"></div>
 <dialog id="summary">
  <div class="label" id="sample"></div><div id="reviewRows"></div>

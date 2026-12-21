@@ -55,13 +55,41 @@ async function setup(){
  g.imageSmoothingEnabled=false; drawTitleBase()
 }
 function pigment(r,g,b){return (0xff000000|b<<16|g<<8|r)>>>0}
-let lastRender='',bodyPose;
+let lastRender='',bodyPose,carImage=carCanvas;
+// Rear chase views revisit the same poses frequently. Keep a bounded LRU
+// (at most 16 MiB of RGBA) and draw lights, particles and decals live.
+const chaseFrames=new Map();
 function renderCar(yaw,q,steer,spin,roll,pitch){
  const bore=mode==='drive'&&tunnel(car.d);
  const shade=bore?sat(min(car.d-bore[0]+2,bore[1]+2-car.d)/8):0;
+ if(touchControls.matches&&(mode==='drive'||mode==='guide')&&q===chaseTilt){
+   const angle=round((yaw-PI)*56),light=round(shade*4);
+   const lean=round(roll/.026),tilt=pitch<0?-1:pitch>0?1:0;
+   const key=((((profile.ride*2+Number(profile.wearing[profile.ride]))*5+light)*3+tilt)*3+lean)*256+angle;
+   let entry=chaseFrames.get(key);
+   if(entry)chaseFrames.delete(key);
+   else{
+     if(chaseFrames.size>=38){
+       const first=chaseFrames.keys().next().value;
+       entry=chaseFrames.get(first);chaseFrames.delete(first)
+     }else entry={image:canvas(frameW,frameH)};
+     // A fixed wheel phase avoids invalidating the whole rear view each tick.
+     rasterCar(PI+angle/56,q,lean*.26,0,lean*.026,tilt<0?-.022:tilt*.009,light/4);
+     const dst=entry.image.getContext('2d');
+     dst.globalCompositeOperation='copy';dst.drawImage(carCanvas,0,0);
+     entry.body=bodyPose;
+     lastRender=''
+   }
+   chaseFrames.set(key,entry);bodyPose=entry.body;carImage=entry.image;
+   return
+ }
+ carImage=carCanvas;
  const key=[mode,profile.ride,profile.wearing[profile.ride],preview,previewPaint,yaw,q,steer,spin,roll,pitch,shade].join('/');
  if(lastRender===key)return;
  lastRender=key;
+ rasterCar(yaw,q,steer,spin,roll,pitch,shade)
+}
+function rasterCar(yaw,q,steer,spin,roll,pitch,shade){
  const index=displayRide(),rig=rigs[index],volumes=meshes[index];
  const states={body:{ry:roll,rx:pitch}};
  for(const p of rig.parts.slice(1))states[p.name]={rx:spin,rz:p.pivot[1]>160?steer:0}
@@ -87,7 +115,7 @@ function renderCar(yaw,q,steer,spin,roll,pitch){
 function blitCar(x,y,s){
  const k=s/density;
  g.save();g.imageSmoothingEnabled=k<1;
- g.drawImage(carCanvas,round(x-k*ax),round(y-k*ay),round(frameW*k),round(frameH*k));
+ g.drawImage(carImage,round(x-k*ax),round(y-k*ay),round(frameW*k),round(frameH*k));
  g.restore()
 }
 function vehicle(x,y,s,yaw,q,{brake=false,steer=0,spin=0,roll=0,pitch=0,display=false,boost=false}={}){
@@ -222,7 +250,7 @@ function drawTitleBase(){
     g.save();g.translate(732,154);g.scale(1-.09*k,1-.09*k);
     poly(k?'#234297':'#ffe4cd',-20,-19,20,-19,24,-12,18,9,7,21,-7,21,-18,9,-24,-12);g.restore()
  }
- g.textAlign='center';g.fillStyle='#fff1e7';g.font='bold 6px Arial';g.fillText('国 道',732,145);g.font='bold 19px Arial';g.fillText('86',732,161);g.font='bold 5px Arial';g.fillText('ROUTE',732,168)
+ g.textAlign='center';g.fillStyle='#fff1e7';g.font='bold 6px Arial';g.fillText('赛 道',732,145);g.font='bold 19px Arial';g.fillText('86',732,161);g.font='bold 5px Arial';g.fillText('ROUTE',732,168)
  for(let i=0;i<90;i++)rect(rand()*800,294+rand()*150,rand()*3+1,1,'#e77085');
  rect(0,0,800,450,gradient(0,0,421,0,'#110e27c9','#1d113877','#190f3200'));
  rect(0,0,800,450,gradient(0,0,0,450,'#110b292e','#110b2900','#110b2900','#0a081b99'));
@@ -248,7 +276,7 @@ function title(){
  g.drawImage(base,0,0);
  const garage=mode==='garage';
  if(garage&&delivery)spotlight();
- vehicle(garage?475:532,garage?286:329,garage?1.87:1.94,garage?turnAngle:2.29,garage?.29:.225,{display:true});
+ vehicle(garage?475:532,garage?286:329,(garage?1.87:1.94)*menuCarScale,garage?turnAngle:2.29,garage?.29:.225,{display:true});
  petals()
 }
 

@@ -48,13 +48,13 @@ assert ev("track==='drive'")
 
 # Cross the line in one physics tick, with a previous PB and a nearly affordable car.
 ev("""()=>{
- profile.coins=320;profile.done=true;
+ profile.coins=380;profile.done=true;
  profile.records[recordId()]={best:73.1,splits:[24.7,46.5,73.1],ghost:[]};syncRecord();
  Object.assign(car,{d:lengthM-.1,v:49,time:68.273,turns:12,top:53,drift:331,perfect:5,splits:[23,47]});
  update(1/120)
 }""")
 assert ev("""mode==='finish' && !finale.shown && $('lineTime').textContent===format(car.time)
- && JSON.parse(localStorage.getItem(slot)).coins===620 && profile.runs===1""")
+ && JSON.parse(localStorage.getItem(slot)).coins===680 && profile.runs===1""")
 crossing = ev('JSON.stringify([car,record,profile])')
 audible('finish')
 p.wait_for_function('()=>finale.shown && tally && !tally.last')

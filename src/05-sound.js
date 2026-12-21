@@ -1,8 +1,11 @@
 let ac,master,rev,engine,skid,air,muted=false;
+let goBuffer,goSource;
 function audio(){
  if(!window.AudioContext||muted)return;
  if(ac){if(ac.state!=='running')ac.resume();return}
  ac=new AudioContext();
+ const bytes=Uint8Array.from(atob(goWav),c=>c.charCodeAt(0));
+ ac.decodeAudioData(bytes.buffer).then(buffer=>{goBuffer=buffer}).catch(()=>console.warn('GO voice unavailable'));
  ac.onstatechange=()=>{initMixer();radioLabel()};
  initMixer()
 }
@@ -23,8 +26,12 @@ function initMixer(){
     o.connect(g).connect(engine);o.start();return [o,k]
  })
 }
-function gear(){return 1+[13,23,33,43].filter(v=>car.v>v).length}
-function rpm(){return sat(.16+.84*car.v/[0,13,23,33,43,57][gear()])}
+const shiftPoints=[13,23,33,43,54];
+function gear(){return 1+shiftPoints.filter(v=>car.v>v).length}
+function rpm(){
+ const redline=shiftPoints[gear()-1]??fleet[profile.ride].limit/3.6;
+ return sat(.16+.84*car.v/redline)
+}
 function tone(f,t,end=f,delay=0,level=.35){
  if(!master||muted||document.hidden)return;
  const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime+delay;
@@ -32,6 +39,16 @@ function tone(f,t,end=f,delay=0,level=.35){
  a.gain.setValueAtTime(.0001,n);a.gain.linearRampToValueAtTime(level,n+.004);
  a.gain.exponentialRampToValueAtTime(.001,n+t);
  o.connect(a).connect(master);o.start(n);o.stop(n+t)
+}
+function startSignal(){
+ if(!master||muted||document.hidden)return;
+ if(!goBuffer)return tone(880,.52);
+ tone(880,.24,880,0,.09);
+ goSource=ac.createBufferSource();
+ goSource.buffer=goBuffer;
+ goSource.connect(master);
+ goSource.onended=()=>{goSource=null};
+ goSource.start()
 }
 function chime(notes,spacing=.077){
  notes.forEach((m,i)=>{
@@ -43,13 +60,17 @@ function chime(notes,spacing=.077){
 function collision(){tone(112,.27,28);tone(247,.13,31)}
 function mixSound(){
  if(!master)return;
+ if(goSource&&(mode!=='drive'||muted||document.hidden))goSource.stop();
  backing();
- const live=mode==='drive'||mode==='count',t=ac.currentTime;
+ const live=mode==='drive'||mode==='count'||mode==='guide'&&!practice.paused&&!practice.stopped,t=ac.currentTime;
  const tail=mode==='finish'?sat(1-finale.age/1.35):0;
  const ramp=(p,v)=>p.setTargetAtTime(v,t,.045);
- ramp(master.gain,muted||document.hidden?0:.32);
- ramp(engine.gain,live?(held('KeyW','ArrowUp')?.38:.19):.29*tail);
+ ramp(master.gain,muted||document.hidden||rewardVideo.playing?0:.32);
+ ramp(engine.gain,live?(mode!=='count'&&throttleOpen()?.38:.19):.29*tail);
  ramp(skid.gain,live?car.slip*.85:0);
  ramp(air.gain,live?car.v*.006+car.hit*.85:tail*car.v*.006);
- if(live||tail)for(const [o,k] of rev)ramp(o.frequency,(rpm()*119+car.slip*7+sin(clock*28)*1.2)*k*(live?1:.35+.65*tail))
+ if(live||tail){
+   const hz=rpm()*fleet[profile.ride].pitch+car.slip*7+sin(clock*28)*1.2;
+   for(const [o,k] of rev)ramp(o.frequency,hz*k*(live?1:.35+.65*tail))
+ }
 }

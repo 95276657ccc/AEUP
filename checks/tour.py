@@ -42,7 +42,7 @@ assert ev("profile.coins")==before+120
 p.locator('#nextGarage').click()
 assert ev("preview===1")
 p.locator('#equip').click()
-assert ev('profile.ride===1&&best===0&&profile.coins')==before+120-600
+assert ev('profile.ride===1&&best===0&&profile.coins')==before+120-660
 reload_game()
 assert ev("profile.owned[1]&&profile.ride===1&&profile.claims===1&&best===0")
 p.keyboard.press('t')
@@ -83,11 +83,11 @@ p.locator('#fleet button').nth(2).click()
 p.locator('#equip').click()
 p.locator('#previewPaint').click()
 p.locator('#paint').click()
-assert ev('profile.ride===2&&profile.paints[2]&&profile.wearing[2]&&profile.coins===150')
+assert ev('profile.ride===2&&profile.paints[2]&&profile.wearing[2]&&profile.coins===30')
 ev("persist()")
 ev("localStorage.setItem(slot,'broken')")
 reload_game()
-assert ev("profile.ride===2&&profile.wearing[2]&&profile.coins===150&&$('saveNote').textContent.length>0")
+assert ev("profile.ride===2&&profile.wearing[2]&&profile.coins===30&&$('saveNote').textContent.length>0")
 ev('profile.coins=remainingCost();profile.lastOffer=0')
 assert not ev(bronze)
 ev("localStorage.setItem(slot,JSON.stringify({version:99}))")
@@ -97,13 +97,13 @@ assert not ev(bronze) and ev("lockedSave&&JSON.parse(localStorage.getItem(slot))
 p.goto(url+'?trial=off')
 p.wait_for_function('()=>ready')
 assert ev('!localTrial&&profile.coins===0')
-for n in range(27):
+for n in range(28):
     assert not ev(bronze)
-assert ev('profile.coins===3240&&unlocked(2)&&profile.claims===0')
+assert ev('profile.coins===3360&&unlocked(2)&&profile.claims===0')
 ev('garage()')
 for i in range(3):
     ev("""i=>{preview=i;purchase(false);purchase(true)}""",i)
-assert ev("profile.coins===90&&remainingCost()===0&&goal()===''")
+assert ev("profile.coins===30&&remainingCost()===0&&goal()===''")
 for i in range(3):
     for j in range(3):
         ev("""([i,j])=>{profile.ride=i;profile.course=j;selectCourse(j);syncRecord()}""",[i,j])

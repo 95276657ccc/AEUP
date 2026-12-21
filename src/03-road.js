@@ -56,7 +56,7 @@ function project(d){
  return {x:400+(mix(centers[i],centers[i+1],z-i)-cam)*u,y:horizon+heightF/z,u,z}
 }
 const bores=[
- [[1440,1800,'榛 名 隧 道']],
+ [[1440,1800,'余 晖 隧 道']],
  [[3032,3376,'星 港 隧 道'],[5640,5940,'灯 塔 隧 道']],
  [[1440,1800,'雾 川 隧 道'],[4360,4720,'双 峡 西 洞'],[5160,5512,'双 峡 东 洞'],[8984,9360,'云 松 隧 道']]
 ];
@@ -76,7 +76,11 @@ function sideAt(d){
 }
 function rail(a,b,side){
  const p=a.u,q=b.u,x=a.x+side*5.96*p,X=b.x+side*5.96*q,y=a.y,Y=b.y;
+ if(max(x,X)<-viewPad-2*p||min(x,X)>800+viewPad+2*p)return;
  const bar=(h,H,col)=>poly(col,x,y-p*h,X,Y-q*h,X,Y-q*H,x,y-p*H);
+ if(touchControls.matches&&p<5){
+   bar(-.02,.87,'#24182b');bar(.53,.87,surrounds[courseIndex].rail);return
+ }
  bar(-.02,.2,'#24182b');bar(.19,.23,'#935065');bar(.34,.87,'#1b152d');bar(.43,.54,'#755573');bar(.68,.78,'#a28191');bar(.78,.87,surrounds[courseIndex].rail);
  if(courseIndex===2){bar(.34,.57,'#8e3426');bar(.62,.86,'#d24a2f')}
  if(p>4){
@@ -110,9 +114,14 @@ function lamp(x,y,u,side){
 function wall(a,b,side,high,d){
  let x=a.x+side*a.u*6.04,X=b.x+side*b.u*6.04;
  const ht=high?6.5:3.04;
- if(side>0?min(x,X)>801:max(x,X)<-1)return;
+ if(side>0?min(x,X)>801+viewPad:max(x,X)<-1-viewPad)return;
  const p=a.u,q=b.u;
  poly('#221933',x,a.y+2,X,b.y+2,X,b.y-ht*q-1,x,a.y-ht*p-1);
+ if(touchControls.matches&&p<5){
+   band(ht-.24,ht,surrounds[courseIndex].trim);
+   if(high)band(1.45,1.9,surrounds[courseIndex].beam);
+   return
+ }
  let left=floor(min(x,X)),w=abs(X-x);
  if(w>2){
    let n=min(14,Math.ceil(w/6));
@@ -174,8 +183,8 @@ function drawRoad(pose=car){
       for(const s of [-1,1])rect(x+s*3.1*u-u*.41,y,.82*u,1,style.beam+(sy%23<11?'2b':'16'))
    }
  }
- rect(0,horizon,800,270,gradient(0,horizon,0,400,'#ff957d00','#cb659109','#170e2300','#100b2655'));
- if(tunnel(eye))rect(0,horizon,800,300,'#120c2066');
+ rect(-viewPad,horizon,C.width,270,gradient(0,horizon,0,400,'#ff957d00','#cb659109','#170e2300','#100b2655'));
+ if(tunnel(eye))rect(-viewPad,horizon,C.width,300,'#120c2066');
  const beam=project(d+9);
  bloom(beam.x+(offset+sin(pose.yaw)*5)*beam.u,beam.y+12,128,40,courseIndex?'#a3dcff':'#ffaa44',tunnel(d)?.59:.17);
  if(!courseIndex&&!tunnel(d))bloom(410+70*sin(yaw),horizon+36,292,92,'#ff753c',.2);
@@ -230,7 +239,7 @@ function drawRoad(pose=car){
                  g.beginPath();g.moveTo(px+u*dx,py-u*f);g.quadraticCurveTo((px+prevPole.px)/2,(py+prevPole.py-(f-.94)*(u+prevPole.u))/2,prevPole.px+prevPole.u*dx,prevPole.py-prevPole.u*f);g.stroke()
               }
            }
-           if(px>-2*u&&px<800+2*u)pole(px,py,u*.027);
+           if(px>-viewPad-2*u&&px<800+viewPad+2*u)pole(px,py,u*.027);
            prevPole={px,py,u,D,s}
         }
         if(courseIndex!==2&&s===cliff&&D%28===0)lamp(x+s*5.72*u,y,u,s);
@@ -253,8 +262,8 @@ function drawRoad(pose=car){
  }
  if(!profile.course&&!tunnel(eye))bloom(skyX,horizon-104,165,150,'#ff6131',.17);
  if(profile.course){
-   rect(0,horizon,800,270,gradient(0,horizon,0,450,'#01132200',courseIndex===1?'#081c4b37':'#04445530'));
-   if(profile.course===2&&!tunnel(d))rect(0,horizon-92,800,210,gradient(0,horizon-92,0,horizon+118,'#9ac7d000','#a1c0d35c','#8abbee00'));
+   rect(-viewPad,horizon,C.width,270,gradient(0,horizon,0,450,'#01132200',courseIndex===1?'#081c4b37':'#04445530'));
+   if(profile.course===2&&!tunnel(d))rect(-viewPad,horizon-92,C.width,210,gradient(0,horizon-92,0,horizon+118,'#9ac7d000','#a1c0d35c','#8abbee00'));
    bloom(400,284,150,72,'#b0e6ff',.24)
  }
  const bore=tunnel(eye);

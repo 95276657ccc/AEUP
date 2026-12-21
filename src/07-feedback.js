@@ -28,7 +28,8 @@ function runout(dt){
  const pose={...car,d:car.d+distance,v:car.v*(1-t),spin:car.spin-distance/(profile.ride===2?.34:.32),
    pan:mix(car.pan,-4.1,pan),x:car.x*(1-pan),yaw:mix(car.yaw,-.73,pan),
    kick:0,boost:0,slip:0,steer:0,shake:0,brake:t>.16};
- if(!reduced||!f.drawn)raceScene(dt,pose,pan);
+ if(!f.drawn||(!reduced&&!f.stopped))raceScene(dt,pose,pan);
+ f.stopped=t===1;
  f.drawn=true;
  updateTally()
 }

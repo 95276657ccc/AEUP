@@ -25,36 +25,43 @@ function prepareAsphalt(){
 function panorama(yaw,pan){
  const offset=sin(yaw*.83);
  if(!courseIndex){
-   const sun=round(427-128*offset-pan*24);
-   g.drawImage(art.valley,0,0,1600,640,sun-718,horizon-211,1248,499);
-   return sun
+   const sun=round(427-128*offset-pan*24),w=max(1248,C.width+40);
+   const x=round(sat(sun-718*w/1248,800+viewPad-w,-viewPad));
+   g.drawImage(art.valley,0,0,1600,640,x,horizon-211,w,499);
+   return x+718*w/1248
  }
  const sea=courseIndex===1,im=sea?art.harbor:art.gorge;
- const x=round(sat(-132+111*offset-20*pan,-306,-4)),y=horizon-197;
- g.drawImage(im,x,y);
+ const w=max(1110,C.width+100),x=round(sat(-132+111*offset-20*pan-(w-1110)/2,804+viewPad-w,-4-viewPad)),y=horizon-197;
+ g.drawImage(im,x,y,w,im.height);
  // Extend the water below the guard rail in steep switchbacks.
- g.drawImage(im,0,333,1110,37,x,y+370,1110,120);
- if(sea)rect(0,0,800,450,'#100c3633');
- else rect(0,0,800,450,'#11264129')
+ g.drawImage(im,0,333,1110,37,x,y+370,w,120);
+ rect(-viewPad,0,C.width,450,sea?'#100c3633':'#11264129')
 }
 // Reuse the exact asphalt rows. In a hairpin one distant row can shift sideways
 // by many pixels. Only rows nearer than the object should hide branches and piers.
 const roadLeft=new Int32Array(C.height),roadWidth=new Int32Array(C.height);
-function outsideRoad(u,bottom){
- const path=new Path2D();
- path.rect(0,0,C.width,C.height);
+function clipRoad(u,bottom,left,right){
+ // Most props don't cross the road. Build a clip only for overlapping rows.
+ let path;
  const end=min(C.height,Math.ceil(bottom)+1);
- for(let y=Math.ceil(horizon+cameraHeight*u);y<end;y++)path.rect(roadLeft[y],y,roadWidth[y],1);
- return path
+ for(let y=Math.ceil(horizon+cameraHeight*u);y<end;y++){
+   if(left>=roadLeft[y]+roadWidth[y]||right<=roadLeft[y])continue;
+   if(!path){
+     path=new Path2D();
+     path.rect(-viewPad,0,C.width,C.height)
+   }
+   path.rect(roadLeft[y],y,roadWidth[y],1)
+ }
+ if(path)g.clip(path,'evenodd')
 }
 function landmark(kind,height,x,y,u,side,offset=6.4,foot=false){
  const sprite=art[kind],h=height*u,w=h*sprite.width/sprite.height;
  const cx=x+side*(offset*u+w*.5);
- if(cx+w*.5<0||cx-w*.5>800||h<2)return;
+ if(cx+w*.5 < -viewPad||cx-w*.5>800+viewPad||h<2)return;
  if(foot){
    const l=cx-w*.59,r=cx+w*.59;
    const depth=courseIndex===1?4.55:3.5;
-   g.save();g.clip(outsideRoad(u,y+depth*u),'evenodd');
+   g.save();clipRoad(u,y+depth*u,l-1.5*u-1,r+1.5*u+1);
    if(courseIndex===1){
      rect(l,y-1,r-l,u*.7+2,'#222440');
      rect(l,y-1,r-l,1+u*.12,'#807092');
@@ -108,12 +115,12 @@ function scenery(D,x,y,u,s,cliff,span){
  if(cliff||D%44===0||D%44===4||D%76===0){
    const kind=D%28===0?'sakura':D%12===4?'shade':'cedar',
     k=kind==='cedar',w=(k?4.6:9.8)*u,h=(k?12:9)*u*(1+sin(D)*.16);
-   if(tx+w*.5>0&&tx-w*.5<800)
+   if(tx+w*.5 > -viewPad&&tx-w*.5<800+viewPad)
      g.drawImage(art[kind],round(tx-w/2),round(y-h-(cliff?1.6:.15)*u),round(w),round(h+.1*u))
  }
  if(!cliff){
    const w=6.2*u;
-   if(tx+w>0&&tx-w<800)g.drawImage(art.shade,0,0,258,100,round(tx-w/2),round(y-1.24*u),round(w),max(1,round(1.24*u)))
+   if(tx+w > -viewPad&&tx-w<800+viewPad)g.drawImage(art.shade,0,0,258,100,round(tx-w/2),round(y-1.24*u),round(w),max(1,round(1.24*u)))
  }
 }
 const surrounds=[

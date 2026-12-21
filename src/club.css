@@ -15,7 +15,7 @@ button:disabled{cursor:default;filter:saturate(.48);transform:none}
 #saveNote{position:absolute;z-index:9;bottom:105px;right:58px;color:#ffebba;background:#9c2344;padding:7px 14px;pointer-events:none}
 #saveNote:empty{display:none}
 [data-mode=tour] #tour{display:block}
-#tour{background:linear-gradient(90deg,#100b22f5,#25102cbe);padding:84px 90px}
+#tour{--backdrop:linear-gradient(90deg,#100b22f5,#25102cbe);padding:84px 90px}
 #tour h1{font-size:72px;font-weight:bold;font-style:italic}
 #tour .wallet{position:absolute;top:139px;right:96px;color:#ffcf57;font-size:30px}
 #routes{display:flex;gap:21px;margin-top:46px}
@@ -31,7 +31,7 @@ button:disabled{cursor:default;filter:saturate(.48);transform:none}
 #mission{border-left:6px solid #ffaf4e;padding:15px 23px;background:#1d142ce8;margin-top:29px;font-size:27px}
 #toGarage{color:#ffcd57}
 footer button{font-size:26px;min-height:76px}
-#garage{text-align:left;background:linear-gradient(90deg,#110d23dc,transparent 56%)}
+#garage{text-align:left;background:none;--backdrop:linear-gradient(90deg,#110d23dc,transparent 56%)}
 #fleet{position:absolute;left:84px;top:280px;display:grid;gap:14px;width:345px}
 #fleet button{display:grid;grid-template-columns:55px 1fr;justify-items:start;align-items:center;gap:6px 12px;background:#160e27de;padding:22px 18px;border-left:6px solid #92657d;font-size:30px}
 #fleet button.viewing{background:#3a2037f5;border-left-color:#ffcb52;color:#ffdc72}
@@ -39,7 +39,7 @@ footer button{font-size:26px;min-height:76px}
 #fleet span{font-size:22px;color:#f1cfca}
 #specs{position:absolute;left:89px;top:144px}
 #garage h1{margin:0;font-weight:bold;font-size:64px}
-#garage p{position:absolute;top:24px;left:405px;width:800px;letter-spacing:1px}
+#garage p{position:absolute;top:18px;left:405px;width:max-content;padding:8px 18px;background:#170e26d9;border-left:5px solid #ffcc52;letter-spacing:1px}
 #specs button{position:absolute;top:539px;width:340px;letter-spacing:1px;font-size:26px}
 #specs .minor{height:82px;background:#1b102be0;border-bottom:4px solid #ffa340}
 #previewPaint{left:368px}
@@ -60,11 +60,10 @@ footer button{font-size:26px;min-height:76px}
 @media (pointer:coarse){
  #menu small{display:none}
  #home footer>div:first-child{display:none}
- #hint{bottom:177px}
- #drift{bottom:29px;font-size:28px}
- #touch{gap:14px}
- #touch button{width:130px}
- #touch button:nth-child(3){margin-left:auto}
+ #pace{top:calc(154px + var(--top-pad))}
+ #lesson{top:calc(203px + var(--top-pad))}
+ #hint{bottom:calc(119px + var(--bottom-pad))}
+ #drift{bottom:calc(53px + var(--bottom-pad));font-size:28px}
 }
 
 #review{position:absolute;top:147px;right:304px;color:#94eeea;font-size:24px;padding:13px 23px;background:#140e25bb}
